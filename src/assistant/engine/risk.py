@@ -338,16 +338,20 @@ def _fundamental_risks(ctx: RiskContext) -> list:
         basis = [f"营收连降 {fund.revenue_declining_periods} 期", f"利润连降 {fund.profit_declining_periods} 期", f"ROE 连降 {fund.roe_declining_periods} 期"]
         if fund.cashflow_worsening:
             basis.append("经营现金流恶化")
+        # D-38 裁决：FUN-2 降为观察级。警示级会被守卫链当成禁止买入的硬门槛
+        # （guard_chain 判的是等级，不是 affects），把 6 分低权重参考变成开关；
+        # 两个样本的实测都显示被它挡掉的交易反而更好。事实照报，分值照扣，
+        # 但不再拦人——要让拦截生效必须显式改 level 并 bump RULES_VERSION。
         out.append(
             _sig(
                 ctx,
                 RiskCode.FUN_2,
                 RiskCategory.FUNDAMENTAL,
-                RiskLevel.WARNING,
+                RiskLevel.INFO,
                 f"{fund.report_period or '近几期'}：" + "、".join(b for b in basis if "0 期" not in b),
-                "限制加仓/新建仓",
-                "基本面在渐进变差，先不加仓",
-                affects=True,
+                "展示与观察，不拦买入",
+                "基本面在渐进变差，只作低权重参考，不因此禁止买入",
+                affects=False,
             )
         )
     return out

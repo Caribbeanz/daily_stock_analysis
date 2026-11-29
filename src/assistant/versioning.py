@@ -39,7 +39,9 @@ __all__ = ["RULES_VERSION", "RuleFingerprint", "build_calc_version"]
 #: 2.6.2：决策表分数带按分布回看定稿（80/62/40/22，D-5），档位判定随之变化。
 #: 2.6.3：板块三档（sector_strength）真正进评分与 SEC-1——此前只有展示、结论层拿到的
 #: 板块输入恒为 None，同一套参数在接入前后得分必然不同，必须 bump。
-RULES_VERSION = "rules-2.6.3"
+#: 2.6.4：FUN-2 由警示级降为观察级（D-38 裁决）——警示级在守卫链里禁止买入，
+#: 降级后同一份输入的 advice / 仓位上限 / 计划可用性都会变，必须 bump。
+RULES_VERSION = "rules-2.6.4"
 
 #: 摘要位数（``cv1-`` 前缀 4 字符 + 10 位 = 14，远小于列宽 32）
 _DIGEST_LEN = 10

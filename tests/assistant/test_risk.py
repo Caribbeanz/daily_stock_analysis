@@ -89,6 +89,27 @@ def test_fundamental_missing_is_not_bad_news() -> None:
     assert "不等于公司变差" in fun3.human_text
 
 
+def test_fundamental_decline_is_observation_only() -> None:
+    """D-38：渐进恶化只报事实、不拦买入；守卫链卡的是等级，不是 affects。"""
+    view = make_view(trending(150, 0.005))
+    view = replace(
+        view,
+        fundamental=FundamentalView(
+            available=True,
+            revenue_declining_periods=4,
+            profit_declining_periods=3,
+            roe_declining_periods=3,
+            report_period="2026Q3",
+        ),
+    )
+    summary = assess_risks(_ctx(view=view))
+    fun2 = next(s for s in summary.signals if s.code is RiskCode.FUN_2)
+    assert fun2.level is RiskLevel.INFO
+    assert fun2.affects_advice is False
+    assert "营收连降 4 期" in fun2.trigger_basis
+    assert "不因此禁止买入" in fun2.human_text
+
+
 def test_fundamental_audit_abnormal_is_severe() -> None:
     view = make_view(trending(150, 0.005))
     view = replace(view, fundamental=FundamentalView(available=True, audit_opinion_abnormal=True, report_period="2026Q3"))

@@ -86,6 +86,25 @@ def test_severe_fundamental_blocks_buy() -> None:
     assert all(b.action not in BUY_SIDE and b.action is not Action.PROBE for b in result.plans)
 
 
+def test_fundamental_decline_does_not_block_buy() -> None:
+    """D-38：FUN-2 降为观察级后，同一标的的结论与计划不得因财报连降而变差。"""
+    view = make_view(trending(150, 0.005), holding=0)
+    declining = replace(
+        view,
+        fundamental=FundamentalView(
+            available=True,
+            revenue_declining_periods=4,
+            profit_declining_periods=3,
+            report_period="2026Q3",
+        ),
+    )
+    before = _run(view)
+    after = _run(declining)
+    assert before.conclusion.advice == after.conclusion.advice
+    assert [b.action for b in before.plans] == [b.action for b in after.plans]
+    assert after.risk_level is RiskLevel.INFO
+
+
 def test_l2_triggers_clear() -> None:
     """L1 后继续下跌触发 L2 → 清仓（需求 §5.5）。"""
     view = make_view(trending(150, -0.005), holding=1000)
