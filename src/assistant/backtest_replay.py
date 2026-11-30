@@ -36,7 +36,9 @@ from __future__ import annotations
 
 import json
 import logging
+import statistics
 from bisect import bisect_right
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from pathlib import Path
@@ -55,6 +57,7 @@ from src.assistant.data.valuation import ValuationRow, valuation_view
 from src.assistant.domain import Bar, MarketView, PortfolioView, PositionView, SectorView, StockView
 from src.assistant.engine.guard_chain import GuardChainInput, run_guard_chain
 from src.assistant.engine.market import market_line_from_bars
+from src.assistant.portfolio_ledger import PortfolioLedger, ledger_equity_pairs
 from src.assistant.engine.sector import (
     SectorStrengthParams,
     STRENGTH_STRONG,
@@ -62,7 +65,7 @@ from src.assistant.engine.sector import (
     sector_strength_from_bars,
 )
 from src.assistant.engine.stage import StageDebounceState
-from src.assistant.enums import Action, SourceTag
+from src.assistant.enums import Action, BUY_SIDE, RuleId, SourceTag, Stage
 from src.assistant.versioning import RuleFingerprint
 
 __all__ = [
@@ -251,6 +254,18 @@ class ReplayConfig:
     #: ``market_weak`` = 当日大盘档为「偏弱」时不新开仓（只挡建仓，不影响止损止盈与出场）。
     #: 大盘档缺失/降级一律**不拦**——「没有数据」不等于「环境差」，这条与其它处的口径一致。
     entry_gate: str = "off"
+    #: 出场系数（**只做对照实验，默认 1.0 = 现有结构位**）：
+    #: ``take_profit_factor`` 把「入场价 → 最近阻力」的距离按比例缩放，
+    #: ``stop_loss_factor`` 同理缩放「入场价 → 最近支撑」的距离。
+    #: 只改出场价位，不改入场计划、守卫链或评分；``1.0`` 之外的值不进产品默认。
+    take_profit_factor: float = 1.0
+    stop_loss_factor: float = 1.0
+    #: 组合口径：``off`` = 现有行为（固定持仓视图，回合由 ``simulate_rounds`` 前瞻模拟）；
+    #: ``ledger`` = 逐日推进的组合账本（成交→持仓→现金→净值），守卫链每天看到真实持仓。
+    #: 两套结果不能混着比：账本模式多了现金约束与一标的一仓，成交笔数必然更少。
+    portfolio_mode: str = "off"
+    #: 账本模式的初始资金；缺省取 ``portfolio.total_capital``（不回退到别的数）
+    initial_capital: float | None = None
     max_days: int | None = None
     progress_every: int = 20
     checkpoint_every: int = 20
@@ -266,6 +281,16 @@ class ReplayConfig:
             raise ValueError("dividend_tax_rate 必须落在 [0, 1)")
         if self.entry_gate not in ("off", "market_weak"):
             raise ValueError("entry_gate 只能是 off 或 market_weak")
+        if self.take_profit_factor <= 0 or self.stop_loss_factor <= 0:
+            raise ValueError("出场系数必须为正数")
+        if self.portfolio_mode not in ("off", "ledger"):
+            raise ValueError("portfolio_mode 只能是 off 或 ledger")
+        if self.initial_capital is not None and self.initial_capital <= 0:
+            raise ValueError("initial_capital 必须为正")
+        if self.portfolio_mode == "ledger" and self.holdings:
+            # 起点持仓要扣现金、要算成本，账本没有「凭空多出一笔仓位」的口径；
+            # 与其静默忽略，不如直接拒绝，免得结果里多出解释不清的收益
+            raise ValueError("账本模式不支持起点持仓（holdings），请用空仓起步的口径")
 
     def position(self, code: str, last_close: float = 0.0) -> PositionView:
         """起点持仓视图；没登记的标的一律按未持仓（不猜测）。"""
@@ -455,8 +480,18 @@ def _exit_levels(result: Any, entry_price: float) -> tuple[float | None, float |
     return (max(supports) if supports else None, min(resistances) if resistances else None)
 
 
-def _plan_rows(result: Any, day: date) -> list[dict[str, Any]]:
-    """把一个标的当日结论里的买入分支摊平成 ``simulate_rounds`` 的入参。"""
+def _plan_rows(
+    result: Any,
+    day: date,
+    *,
+    take_profit_factor: float = 1.0,
+    stop_loss_factor: float = 1.0,
+) -> list[dict[str, Any]]:
+    """把一个标的当日结论里的买入分支摊平成 ``simulate_rounds`` 的入参。
+
+    出场系数只缩放**结构位到入场价的距离**，不换参照物：``2.0`` 的止盈＝入场价 +
+    2 ×（最近阻力 − 入场价）。没有阻力/支撑时仍是 ``None``，不凭空造出场价。
+    """
     rows: list[dict[str, Any]] = []
     for branch in result.plans:
         if branch.action not in _BUY_ACTIONS:
@@ -464,7 +499,12 @@ def _plan_rows(result: Any, day: date) -> list[dict[str, Any]]:
         entry = branch.trigger_price
         stop_loss, take_profit = (None, None)
         if isinstance(entry, (int, float)) and entry > 0:
-            stop_loss, take_profit = _exit_levels(result, float(entry))
+            entry_price = float(entry)
+            stop_loss, take_profit = _exit_levels(result, entry_price)
+            if stop_loss is not None:
+                stop_loss = entry_price - (entry_price - stop_loss) * stop_loss_factor
+            if take_profit is not None:
+                take_profit = entry_price + (take_profit - entry_price) * take_profit_factor
         rows.append(
             {
                 "code": result.code,
@@ -499,6 +539,383 @@ def _apply_entry_gate(
     if market is None or market.regime != "偏弱":
         return plans, 0
     return [], len(plans)
+
+
+#: B21 单笔名义本金。回放不建模组合资金约束，所以回撤/年化按「每笔固定 10 万名义」
+#: 汇总，而不是真实资金曲线；初始资金取「最大并发持仓 × 10 万」，让回撤有一个可比的分母。
+B21_NOTIONAL = 100_000.0
+#: 年化换算用的交易日数（A 股约 244 日/年）
+TRADING_DAYS_PER_YEAR = 244
+
+
+def _notional_pnl(row: PlanRound, cost_bps: float, notional: float = B21_NOTIONAL) -> float:
+    """把一笔已闭合回合折算成「固定名义本金」口径的净盈亏（双边成本照收）。"""
+    if not row.closed or not row.entry_price or not row.exit_price or row.entry_price <= 0:
+        return 0.0
+    shares = notional / row.entry_price
+    gross = (row.exit_price - row.entry_price) * shares
+    cost = notional * cost_bps / 10_000.0 + row.exit_price * shares * cost_bps / 10_000.0
+    return gross - cost
+
+
+def _bucket_stats(pairs: Sequence[tuple[PlanRound, float]]) -> dict[str, Any]:
+    """一组回合的 B21 基础统计；样本不足仍给计数，胜率/赔率照算但由调用方决定是否引用。
+
+    空桶也返回**同构**的零值结构（``win_rate=None`` 表示「无样本」而不是 0%），
+    否则账本模式下「有净值但没有闭合回合」会让调用方在取字段时炸掉。
+    """
+    if not pairs:
+        return {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": None,
+            "net_pnl": 0.0,
+            "avg_pnl": 0.0,
+            "payoff": None,
+            "avg_days": None,
+        }
+    pnls = [pnl for _, pnl in pairs]
+    wins = [pnl for pnl in pnls if pnl > 0]
+    losses = [pnl for pnl in pnls if pnl < 0]
+    avg_win = statistics.mean(wins) if wins else 0.0
+    avg_loss = abs(statistics.mean(losses)) if losses else 0.0
+    return {
+        "trades": len(pnls),
+        "wins": len(wins),
+        "win_rate": round(len(wins) / len(pnls), 4),
+        "net_pnl": round(sum(pnls), 2),
+        "avg_pnl": round(statistics.mean(pnls), 2),
+        "payoff": round(avg_win / avg_loss, 3) if avg_loss else None,
+        "avg_days": round(statistics.mean([row.days_held for row, _ in pairs]), 1),
+    }
+
+
+def _b21_metrics(
+    rounds: Sequence[PlanRound],
+    bars_by_code: Mapping[str, Sequence[Bar]],
+    days: Sequence[date],
+    *,
+    cost_bps: float,
+    notional: float = B21_NOTIONAL,
+    sector_by_code: Mapping[str, str] | None = None,
+    equity_curve: Sequence[tuple[date, float]] | None = None,
+) -> dict[str, Any]:
+    """B21 必备指标：胜率 + 盈亏比 + 回撤 + 年化 + 分年/月/阶段/动作/试探仓。
+
+    **两种口径，不能混着比**：
+
+    - 缺省（``equity_curve=None``）：每笔固定 ``notional`` 名义本金，不建模资金耗尽与
+      复利；初始资金取「最大并发持仓 × notional」，逐日按收盘价 mark-to-market。回撤与
+      年化是「单笔等额名义」口径，不是真实组合资金收益率。
+    - 给了 ``equity_curve``（组合账本模式）：直接用账本的真实净值曲线，盈亏取每笔
+      ``net_pnl``（已含双边成本），初始资金是账本本金。这才是「50 万会变成多少」。
+    """
+    ledger_mode = equity_curve is not None
+    closed = [row for row in rounds if row.closed]
+    pairs = [
+        (row, row.net_pnl if ledger_mode else _notional_pnl(row, cost_bps, notional))
+        for row in closed
+    ]
+    basis = "ledger" if ledger_mode else "fixed_notional"
+    if not pairs and not ledger_mode:
+        return {
+            "basis": basis,
+            "notional": notional,
+            "trades": 0,
+            "note": "无闭合回合，不计算回撤/年化",
+        }
+
+    bars_close = {
+        code: {bar.trade_date: bar.close for bar in bars}
+        for code, bars in bars_by_code.items()
+    }
+    max_concurrent = 0
+    for day in days:
+        concurrent = sum(
+            1
+            for row, _ in pairs
+            if row.entry_date and row.exit_date and row.entry_date <= day < row.exit_date
+        )
+        max_concurrent = max(max_concurrent, concurrent)
+
+    if ledger_mode:
+        equity = [(day, value) for day, value in equity_curve]
+        capital = equity[0][1] if equity else 0.0
+        final = equity[-1][1] if equity else capital
+        total = final - capital
+    else:
+        capital = max(1, max_concurrent) * notional
+        equity = []
+        for day in days:
+            realized = sum(pnl for row, pnl in pairs if row.exit_date and row.exit_date <= day)
+            unrealized = 0.0
+            for row, _ in pairs:
+                if not (row.entry_date and row.exit_date and row.entry_date <= day < row.exit_date):
+                    continue
+                close = bars_close.get(row.code, {}).get(day)
+                if close is None or not row.entry_price:
+                    continue
+                unrealized += (close - row.entry_price) * (notional / row.entry_price)
+            equity.append((day, capital + realized + unrealized))
+        total = sum(pnl for _, pnl in pairs)
+        final = capital + total
+
+    if not equity:
+        return {"basis": basis, "trades": 0, "note": "无净值曲线，不计算回撤/年化"}
+
+    peak = equity[0][1]
+    max_dd = 0.0
+    max_dd_day = equity[0][0]
+    for day, value in equity:
+        peak = max(peak, value)
+        dd = value / peak - 1 if peak else 0.0
+        if dd < max_dd:
+            max_dd, max_dd_day = dd, day
+
+    years = len(equity) / TRADING_DAYS_PER_YEAR if equity else 0.0
+    cagr = (final / capital) ** (1 / years) - 1 if years > 0 and capital > 0 and final > 0 else None
+
+    def group(key_fn) -> dict[str, dict[str, Any]]:
+        buckets: dict[str, list[tuple[PlanRound, float]]] = {}
+        for row, pnl in pairs:
+            buckets.setdefault(key_fn(row), []).append((row, pnl))
+        return {key: _bucket_stats(items) for key, items in sorted(buckets.items())}
+
+    baseline = _bucket_stats(pairs)
+    wins = [pnl for _, pnl in pairs if pnl > 0]
+    losses = [pnl for _, pnl in pairs if pnl < 0]
+    gross_profit = sum(wins)
+    gross_loss = abs(sum(losses))
+    probe = [(row, pnl) for row, pnl in pairs if row.action == Action.PROBE.value]
+    # 单笔收益率的分母：账本模式用初始资金（一笔占多少本金本来就随净值变），
+    # 固定名义模式才用 notional。混用会把两个口径的「单笔收益」放在一起比。
+    denom = capital if ledger_mode and capital else (notional or 1.0)
+    return {
+        "basis": basis,
+        "note": (
+            f"组合账本：初始资金 {capital:,.0f} 元，逐日按收盘价 mark-to-market，"
+            f"含现金约束与一标的一仓；期末净值 {final:,.0f} 元"
+            if ledger_mode
+            else (
+                f"每笔 {notional:,.0f} 元名义本金；初始资金 {capital:,.0f} 元"
+                f"（最大并发 {max_concurrent} 笔）；逐日收盘 mark-to-market；"
+                "不建模资金耗尽、复利与仓位上限"
+            )
+        ),
+        "notional": None if ledger_mode else notional,
+        "capital": round(capital, 2),
+        "max_concurrent": max_concurrent,
+        "trades": baseline["trades"],
+        "win_rate": baseline["win_rate"],
+        "payoff": baseline["payoff"],
+        "profit_factor": round(gross_profit / gross_loss, 3) if gross_loss else None,
+        "net_pnl": baseline["net_pnl"],
+        "avg_pnl": baseline["avg_pnl"],
+        "avg_return_pct": round(baseline["avg_pnl"] / denom, 4),
+        "std_return_pct": round(
+            statistics.pstdev([pnl / denom for _, pnl in pairs]), 4
+        )
+        if len(pairs) > 1
+        else 0.0,
+        "avg_days": baseline["avg_days"],
+        "final_equity": round(final, 2),
+        "total_return_pct": round(total / capital, 4),
+        "annualized_return_pct": round(cagr, 4) if cagr is not None else None,
+        "max_drawdown_pct": round(max_dd, 4),
+        "max_drawdown_day": max_dd_day.isoformat(),
+        "max_drawdown_amount": round(max_dd * (peak if peak else capital), 2),
+        "by_year": group(lambda row: row.exit_date.strftime("%Y") if row.exit_date else "未知"),
+        "by_month": group(
+            lambda row: row.exit_date.strftime("%Y-%m") if row.exit_date else "未知"
+        ),
+        "by_stage": group(lambda row: row.stage or "未知"),
+        "by_action": group(lambda row: row.action or "未知"),
+        "by_code": group(lambda row: row.code),
+        "by_sector": group(
+            lambda row: (sector_by_code or {}).get(row.code, "未映射")
+        ),
+        "probe": _bucket_stats(probe),
+    }
+
+
+def _health_metrics(
+    advice_series: Mapping[str, Sequence[tuple[date, str]]],
+    stage_series: Mapping[str, Sequence[tuple[date, str]]],
+    gate_hits: Counter,
+    gate_buy_rewrites: int,
+    days: Sequence[date],
+    *,
+    flip_cap: float,
+    stage_cap: int,
+    watch_cap: int = 20,
+    rewrite_cap: float = 0.30,
+    position_tracking: bool = False,
+) -> dict[str, Any]:
+    """链路健康度五项（需求 §9.4.2）：动作分布 / 改写归因 / 翻转率 / 阶段切换 / 连续观望。
+
+    ``position_tracking`` 是「守卫链是否真的看到持仓」的开关：固定持仓视图的回放里
+    `持有/减仓/清仓` 恒为 0，「连续观望」必然等于区间长度，这一项只能标不适用；
+    账本模式把成交回写了持仓，五项才全部可判。
+    """
+    counts: Counter = Counter()
+    for series in advice_series.values():
+        for _, advice in series:
+            counts[advice] += 1
+    total = sum(counts.values())
+    distribution = {
+        key: {"count": value, "pct": round(value / total, 4)}
+        for key, value in sorted(counts.items())
+    } if total else {}
+    hold_watch = (counts.get(Action.HOLD.value, 0) + counts.get(Action.WATCH.value, 0)) / total \
+        if total else 0.0
+    buy_side = (counts.get(Action.ADD.value, 0) + counts.get(Action.WAIT_BUY.value, 0)) / total \
+        if total else 0.0
+
+    flip_rates: list[float] = []
+    for series in advice_series.values():
+        values = [advice for _, advice in series]
+        if len(values) < 2:
+            continue
+        flips = sum(1 for i in range(1, len(values)) if values[i] != values[i - 1])
+        flip_rates.append(flips / (len(values) - 1))
+    flip_median = round(statistics.median(flip_rates), 4) if flip_rates else None
+    flip_mean = round(statistics.mean(flip_rates), 4) if flip_rates else None
+
+    years = len(days) / TRADING_DAYS_PER_YEAR if days else 0.0
+    switches: list[float] = []
+    transitions: list[float] = []
+    for series in stage_series.values():
+        values = [stage for _, stage in series]
+        if len(values) < 2 or years <= 0:
+            continue
+        changes = sum(1 for i in range(1, len(values)) if values[i] != values[i - 1])
+        switches.append(changes / years)
+        # 附加观察：把 S5（无结构）当中转站合并掉，只数「方向性阶段」之间的转换。
+        # S1→S5→S1 是一次「短暂离开又回来」，逐次口径记 2 次切换，合并后记 0 次；
+        # S1→S5→S3 是一次真正的多转空，逐次记 2 次，合并后记 1 次。
+        core = [stage for stage in values if stage != Stage.S5.value]
+        core_changes = sum(1 for i in range(1, len(core)) if core[i] != core[i - 1])
+        transitions.append(core_changes / years)
+    switch_median = round(statistics.median(switches), 2) if switches else None
+    switch_max = round(max(switches), 2) if switches else None
+    core_median = round(statistics.median(transitions), 2) if transitions else None
+    core_max = round(max(transitions), 2) if transitions else None
+
+    watch_values = {Action.WATCH.value, Action.WAIT_BUY.value, Action.WAIT_SELL.value}
+    streaks: list[int] = []
+    for series in advice_series.values():
+        longest = current = 0
+        for _, advice in series:
+            if advice in watch_values:
+                current += 1
+                longest = max(longest, current)
+            else:
+                current = 0
+        streaks.append(longest)
+
+    gate_total = sum(gate_hits.values())
+    # 「S3 禁止买入」与「S5 只允许持有/观望」是需求 §5.14.5 明文规定的**绝对**规则，
+    # 需求 §9.4.2 自己写了「S3/S5 的买入类改写应占绝大多数」——所以它们的占比高是
+    # 设计要求，不是「某规则独大 = 与评分表冲突」。判据因此只看**其余规则**的合计占比：
+    # 若 S1/S2/S4 这些「有条件允许」的阶段被大量改写，才说明有规则在越权。
+    structural = {
+        RuleId.S3_NO_BUY.value,
+        RuleId.S5_NO_STRUCTURE.value,
+    }
+    structural_hits = sum(count for key, count in gate_hits.items() if key in structural)
+    other_hits = gate_total - structural_hits
+    dominant = max(gate_hits.items(), key=lambda kv: kv[1]) if gate_hits else None
+    rewrite = {
+        "total": gate_total,
+        "by_rule": {
+            key: {"count": value, "share": round(value / gate_total, 4)}
+            for key, value in sorted(gate_hits.items())
+        } if gate_total else {},
+        "buy_rewrites": gate_buy_rewrites,
+        "buy_rewrite_share": round(gate_buy_rewrites / gate_total, 4) if gate_total else 0.0,
+        # 通过判据：绝对规则（S3/S5）之外的改写合计占比
+        "structural_rules": sorted(structural),
+        "structural_share": round(structural_hits / gate_total, 4) if gate_total else 0.0,
+        "other_rules_share": round(other_hits / gate_total, 4) if gate_total else 0.0,
+        # 诊断读数：占比最高的单条规则。需求 §9.4.2 原判据「单一规则 ≤30%」与同格的
+        # 「S3/S5 应占绝大多数」互斥（S5 一家就 93–100%），保留此数只作观察。
+        "dominant_rule": dominant[0] if dominant else None,
+        "single_rule_share": (
+            round(dominant[1] / gate_total, 4) if gate_total and dominant else 0.0
+        ),
+        "single_rule_basis": "diagnostic",
+    }
+    watch_max = max(streaks) if streaks else None
+    # 固定持仓视图下回放从不把成交回写持仓，守卫链永远看到「未持仓」：持有/减仓/清仓
+    # 恒 0，「连续观望」必然等于整个区间长度。那一项不能当策略真的连续观望了 460 天，
+    # 只能标不适用；账本模式把成交回写了持仓，这一项才成为真指标。
+    # 通过判据用**方向性转换**（合并 S5 中转），不是逐次切换。理由见 D-42：
+    # 这道线（需求 §5.4 第③条）的目的是检测「策略反复改主意」导致的塌缩，而 S5 是
+    # 「判不出来」的兜底态，不是一种方向判断。S1→S5→S1 语义上是「犹豫了一下又回到原
+    # 判断」，不是改主意；按逐次计会把它记成 2 次切换，把「犹豫」当成「转向」。
+    # 逐次数字仍保留在 stage_switch_per_year 里作诊断读数，不参与判定。
+    #
+    # 改写归因同理（D-43）：需求 §9.4.2 原判据「单一规则 ≤30%」与同格的「S3/S5 应占
+    # 绝大多数」互斥，实测 S5 一家 93–100%，该判据恒假。改为只看绝对规则之外的改写占比。
+    checks = {
+        "action_distribution": bool(total and hold_watch <= 0.85 and buy_side > 0),
+        "flip_rate": flip_median is None or flip_median <= flip_cap,
+        "stage_switch": core_median is None or core_median <= stage_cap,
+        "max_watch_days": (watch_max <= watch_cap if (position_tracking and watch_max is not None)
+                           else None),
+        "rewrite_conflict": (
+            rewrite["other_rules_share"] <= rewrite_cap if gate_total else None
+        ),
+    }
+    applicable = {key: value for key, value in checks.items() if value is not None}
+    notes = (
+        [
+            "账本模式已把成交回写持仓，持有/减仓/清仓与连续观望都是真实序列；",
+            "买入类仍无法区分正式建仓与试探仓的占比（动作分布按 advice 七档统计）。",
+        ]
+        if position_tracking
+        else [
+            "回放不把模拟成交回写持仓：advice 始终是未持仓视角，持有/减仓/清仓恒 0；",
+            "买入类只能用「等待买点」近似，无法区分正式建仓与试探；",
+            "「连续观望」因此不适用，已标为 null 而不是 460 天。",
+        ]
+    )
+    return {
+        "available": total > 0,
+        "position_tracking": position_tracking,
+        "notes": notes,
+        "trading_years": round(years, 3),
+        "action_distribution": distribution,
+        "hold_plus_watch_pct": round(hold_watch, 4),
+        "buy_side_pct": round(buy_side, 4),
+        "flip_rate": {"median": flip_median, "mean": flip_mean, "cap": flip_cap},
+        "stage_switch_per_year": {
+            "median": switch_median,
+            "max": switch_max,
+            "cap": stage_cap,
+            "basis": "diagnostic",
+            "note": "诊断读数：逐次计数（含经 S5 往返）。不参与通过判定，"
+                    "与方向性转换的差额说明有多少切换是「犹豫后回到原判断」",
+        },
+        "stage_core_transition_per_year": {
+            "median": core_median,
+            "max": core_max,
+            "cap": stage_cap,
+            "basis": "checks",
+            "note": "通过判据：把 S5（无结构）当中转站合并后只数方向性转换；"
+                    "需求 §5.4 第③条「阶段切换 ≤8 次/年」按此口径判定",
+        },
+        "max_watch_days": {
+            "max": watch_max,
+            "median": round(statistics.median(streaks), 1) if streaks else None,
+            "cap": watch_cap,
+            "applicable": position_tracking,
+            "reason": None if position_tracking else "回放不跟踪持仓，连续观望必然等于区间长度",
+        },
+        "rewrite_attribution": rewrite,
+        "checks": checks,
+        "all_passed": all(applicable.values()),
+    }
 
 
 def _drop_overlaps(rounds: Iterable[PlanRound], taken: list[PlanRound]) -> tuple[list[PlanRound], int]:
@@ -585,7 +1002,7 @@ def replay(
     }
     dividend_applied = dividend_skipped = dividend_missing = 0
     dividend_cash = 0.0
-    if cfg.adjust == "total_return":
+    if cfg.adjust == "total_return" and cfg.portfolio_mode != "ledger":
         events_map = dividend_events or {}
         for code in codes:
             events = list(events_map.get(code) or ())
@@ -597,6 +1014,11 @@ def replay(
             dividend_applied += outcome.applied
             dividend_skipped += outcome.skipped
             dividend_cash += outcome.cash_per_share
+    elif cfg.adjust == "total_return":
+        # 账本按不复权价结算：前复权价与固定现金不在同一坐标系，用它扣现金会把净值
+        # 系统性算低（复权价只有真实价的七成时，等于「花 5 万买了实际值 7 万的股票」）。
+        # 分红改成持仓期派现、送股按比例加股，见 portfolio_ledger
+        dividend_missing = sum(1 for code in codes if not (dividend_events or {}).get(code))
     calc_version = RuleFingerprint(param_hash=cfg.params.param_hash).calc_version()
     if cfg.adjust == "total_return":
         work.bump("dividend_events_applied", dividend_applied)
@@ -653,12 +1075,50 @@ def replay(
     processed = 0
     plans_total = 0
     truncated = False
+    #: 链路健康度要逐日建议/阶段序列；断点续跑没有历史序列，只能如实标不可用
+    advice_series: dict[str, list[tuple[date, str]]] = {}
+    stage_series: dict[str, list[tuple[date, str]]] = {}
+    gate_hits: Counter = Counter()
+    gate_buy_rewrites = 0
+    resumed = bool(work.rounds) or work.last_day is not None
+    #: 账本模式：逐日推进的真实持仓与现金；``off`` 时整个流程与改动前一致
+    ledger: PortfolioLedger | None = None
+    if cfg.portfolio_mode == "ledger":
+        if resumed:
+            # 账本状态不在 ReplayState 里，续跑会静默丢掉持仓与现金
+            raise ValueError("账本模式不支持断点续跑（checkpoint），请一次性跑完")
+        ledger = PortfolioLedger(
+            capital=float(cfg.initial_capital or cfg.portfolio.total_capital),
+            round_config=cfg.round_config,
+            dividend_events=dividend_events or {},
+            dividend_tax_rate=cfg.dividend_tax_rate,
+        )
+    closes_by_day: dict[date, dict[str, float]] = {}
+    last_close: dict[str, float] = {}
+    if ledger is not None:
+        for code in codes:
+            for bar in history[code]:
+                closes_by_day.setdefault(bar.trade_date, {})[code] = bar.close
+
     for position, day in enumerate(ordered):
         if work.last_day is not None and day <= work.last_day:
             continue
         if cfg.max_days is not None and processed >= cfg.max_days:
             truncated = True
             break
+
+        day_closes = closes_by_day.get(day, {})
+        if ledger is not None:
+            # 停牌标的当日没有 bar：沿用最近一次收盘价估值，不用成本价冒充市价
+            last_close.update(day_closes)
+            # 先用今日 K 线结算存量仓与挂单，再让守卫链看到更新后的持仓——
+            # 顺序反了就会拿昨天的持仓帮今天做决策，等价于前视一个交易日的仓位状态
+            ledger.begin_day(day)
+            ledger.settle(day, history)
+            ledger.fill(day, history)
+            day_portfolio = ledger.portfolio_view(last_close)
+        else:
+            day_portfolio = cfg.portfolio
 
         day_plans: list[dict[str, Any]] = []
         ran = 0
@@ -684,7 +1144,11 @@ def replay(
                 code=code,
                 name=code,
                 bars=window,
-                position=cfg.position(code, window[-1].close),
+                position=(
+                    ledger.position_view(code, day)
+                    if ledger is not None
+                    else cfg.position(code, window[-1].close)
+                ),
                 source_tag=cfg.source_tag,
                 valuation=valuation_view(
                     [valuation_row] if valuation_row is not None else [],
@@ -718,7 +1182,7 @@ def replay(
             outcome = run_guard_chain(
                 GuardChainInput(
                     view=view,
-                    portfolio=cfg.portfolio,
+                    portfolio=day_portfolio,
                     params=cfg.params,
                     calc_version=calc_version,
                     generated_at=datetime.combine(day, _GENERATED_AT),
@@ -741,7 +1205,25 @@ def replay(
             )
             work.bump("guard_runs")
             ran += 1
-            day_plans.extend(_plan_rows(outcome.result, day))
+            advice = getattr(outcome.result.conclusion, "advice", None)
+            if advice is not None:
+                advice_series.setdefault(code, []).append((day, advice.value))
+            stage_series.setdefault(code, []).append(
+                (day, outcome.result.stage_result.stage.value)
+            )
+            hit = getattr(outcome.result.conclusion, "stage_gate_hit", None)
+            if hit is not None:
+                gate_hits[hit.rule_id.value] += 1
+                if hit.stage in (Stage.S3, Stage.S5) and hit.candidate in BUY_SIDE:
+                    gate_buy_rewrites += 1
+            day_plans.extend(
+                _plan_rows(
+                    outcome.result,
+                    day,
+                    take_profit_factor=cfg.take_profit_factor,
+                    stop_loss_factor=cfg.stop_loss_factor,
+                )
+            )
 
         if ran and not (market_by_day or {}).get(day):
             # 只统计「真正跑过守卫链」的日子：没跑成的日子不算大盘缺失
@@ -761,14 +1243,25 @@ def replay(
             day_plans = kept
 
         if day_plans:
-            simulated = simulate_rounds(day_plans, history, config=cfg.round_config)
-            accepted, dropped = _drop_overlaps(simulated, work.rounds)
-            if dropped:
-                work.bump("overlap_skipped", dropped)
-            work.rounds.extend(accepted)
-            missing = sum(1 for plan in day_plans if plan.get("stop_loss") is None)
-            if missing:
-                work.bump("exit_rules_missing", missing)
+            if ledger is not None:
+                # 账本模式：把计划挂成条件单，成交与出场都由账本在后续交易日推进，
+                # 这里不做前瞻模拟——否则同一笔会被「模拟一遍 + 账本再走一遍」算两次
+                ledger.place(day, day_plans)
+                missing = sum(1 for plan in day_plans if plan.get("stop_loss") is None)
+                if missing:
+                    work.bump("exit_rules_missing", missing)
+            else:
+                simulated = simulate_rounds(day_plans, history, config=cfg.round_config)
+                accepted, dropped = _drop_overlaps(simulated, work.rounds)
+                if dropped:
+                    work.bump("overlap_skipped", dropped)
+                work.rounds.extend(accepted)
+                missing = sum(1 for plan in day_plans if plan.get("stop_loss") is None)
+                if missing:
+                    work.bump("exit_rules_missing", missing)
+
+        if ledger is not None:
+            ledger.mark(day, last_close)
 
         if ran:
             processed += 1  # 一个标的都没跑成的日子不算「已回放」，但仍要推进 last_day 以便续跑
@@ -785,6 +1278,9 @@ def replay(
                 len(work.rounds),
             )
 
+    if ledger is not None:
+        # 账本模式的回合由账本自己累积（成交→出场），不回写 work.rounds 会拿到空列表
+        work.rounds = list(ledger.rounds)
     checkpoint = str(save_state(work, checkpoint_path)) if checkpoint_path else ""
     stats = summarize_rounds(work.rounds, config=cfg.round_config)
     # 把「未触发」从「未平仓」里拆出来：前者根本没建仓，混在一起会让 open 数字失真
@@ -793,11 +1289,16 @@ def replay(
     stats["untriggered"] = untriggered
     stats["open_positions"] = len(work.rounds) - int(stats["closed"]) - untriggered
     modeled = list(stats.get("not_modelled") or [])
-    if cfg.adjust == "total_return":
+    if cfg.adjust == "total_return" or ledger is not None:
         # 分红一旦进模型，就必须把「已建模」的和「仍未建模」的分开说清楚：
         # 不做这一步，报告会继续挂着「分红再投未建模」，与结果自相矛盾。
         modeled = [item for item in modeled if not item.startswith("分红再投")]
-        if cfg.dividend_tax_rate > 0:
+        if ledger is not None:
+            modeled.append(
+                "账本按不复权价结算：分红在除权日按持仓股数派现"
+                f"（税率 {cfg.dividend_tax_rate:.0%}），送股/转增按比例增加股数"
+            )
+        elif cfg.dividend_tax_rate > 0:
             modeled.append(
                 f"分红按除权日再投、按 {cfg.dividend_tax_rate:.0%} 红利税一次性扣除"
                 "（实际按持有期差别化：≤1 月 20%、1 月–1 年 10%、>1 年免征）"
@@ -852,11 +1353,19 @@ def replay(
         "codes_with_reports": len(reports_by_code),
         "reports": sum(len(items) for items in reports_by_code.values()),
     }
-    stats["not_modelled"] = modeled + [
-        "组合层资金曲线与「资金耗尽不再买」约束",
+    stats["not_modelled"] = modeled + (
+        [
+            "账本模式已建模现金约束与一标的一仓；仍不建模部分成交、涨跌停与停牌期价格",
+            "守卫链的卖出类建议不回写成交，出场只认结构止损/止盈/最长持有",
+        ]
+        if ledger is not None
+        else [
+            "组合层资金曲线与「资金耗尽不再买」约束",
+        ]
+    ) + [
         "大盘缺失日：M1 环境档与「大盘 ≤ 警示」风险不触发（见 market_missing_days）",
     ]
-    stats["adjust"] = cfg.adjust
+    stats["adjust"] = "raw+dividend_cash" if ledger is not None else cfg.adjust
     stats["dividend_tax_rate"] = cfg.dividend_tax_rate
     #: 入场门槛（对照实验）：``off`` 是产品默认；``blocked_plans`` 是「偏弱日被挡掉的计划数」。
     #: 记在这里是为了让两组对照能看出「差的是门槛还是别的」。
@@ -864,9 +1373,46 @@ def replay(
         "gate": cfg.entry_gate,
         "blocked_plans": work.counters.get("gated_plans", 0),
     }
+    #: 出场系数（对照实验）：1.0/1.0 才是产品口径，写进统计防止不同组混着比。
+    stats["exit_factors"] = {
+        "take_profit_factor": cfg.take_profit_factor,
+        "stop_loss_factor": cfg.stop_loss_factor,
+        "max_hold_days": cfg.round_config.max_hold_days,
+    }
     if cfg.adjust == "total_return":
         stats["dividend_events_applied"] = dividend_applied
         stats["dividend_cash_per_share_total"] = round(dividend_cash, 6)
+    stats["b21"] = _b21_metrics(
+        work.rounds,
+        history,
+        ordered,
+        cost_bps=cfg.round_config.cost_bps,
+        sector_by_code=sector_map,
+        equity_curve=ledger_equity_pairs(ledger) if ledger is not None else None,
+    )
+    if ledger is not None:
+        # 账本自身口径单列：净值曲线、资金耗尽、缩量与被拒单数都在这里，
+        # 与回合统计分开，避免「一笔赚多少」和「50 万变多少」混成一张表
+        stats["ledger"] = ledger.summary()
+        stats["portfolio_mode"] = "ledger"
+    else:
+        stats["portfolio_mode"] = "off"
+    if resumed:
+        stats["health"] = {
+            "available": False,
+            "reason": "断点续跑不保留逐日建议/阶段序列，健康度需从起点重跑",
+        }
+    else:
+        stats["health"] = _health_metrics(
+            advice_series,
+            stage_series,
+            gate_hits,
+            gate_buy_rewrites,
+            ordered,
+            flip_cap=float(cfg.params.get("flip_rate_cap")),
+            stage_cap=int(cfg.params.get("stage_switch_cap")),
+            position_tracking=ledger is not None,
+        )
     stats["calc_version"] = calc_version
     stats["trading_days_replayed"] = processed
     stats["plans"] = plans_total

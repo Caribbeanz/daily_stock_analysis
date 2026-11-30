@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from src.assistant.domain import DataQuality
+from src.assistant.domain import DataQuality, StageResult
 from src.assistant.engine.stage import StageDebounceState, apply_debounce, detect_stage
 from src.assistant.enums import Stage, StageConfidence
 from tests.assistant.helpers import boxed, make_view, std_params, trending, wide_oscillation
@@ -122,3 +122,113 @@ def test_invalid_debounce_days_rejected() -> None:
     raw = detect_stage(make_view(trending(n=150)), std_params(), _quality(150))
     with pytest.raises(ValueError):
         apply_debounce(raw, StageDebounceState(), days=0, trade_date=date(2026, 11, 20))
+
+
+# ---------------------------------------------------------------------------
+# D-42：防抖的三道闸门（S5 加长确认 / 上升趋势回调维持 / 最小驻留期）
+# ---------------------------------------------------------------------------
+def _raw(stage: Stage, **metrics) -> StageResult:
+    return StageResult(
+        stage=stage,
+        confidence=StageConfidence.MEDIUM,
+        reasons=(),
+        metrics=metrics,
+    )
+
+
+def test_s5_needs_more_days_than_normal_switch() -> None:
+    """进入 S5（无结构）要凑满 s5_days，而不是普通 days。"""
+    s5 = _raw(Stage.S5)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=1)
+    for i in range(2):
+        result, state = apply_debounce(
+            s5, state, days=2, trade_date=date(2026, 11, 20 + i), s5_days=3, min_dwell=1
+        )
+        assert result.stage is Stage.S1, f"第 {i + 1} 日不该切"
+    result, _ = apply_debounce(s5, state, days=2, trade_date=date(2026, 11, 23), s5_days=3, min_dwell=1)
+    assert result.stage is Stage.S5
+
+
+def test_s5_days_does_not_slow_leaving_s5() -> None:
+    """从 S5 转出仍用普通 days——不能因为「无结构要久确认」让转正也变慢。"""
+    raw_s1 = _raw(Stage.S1)
+    state = StageDebounceState(stage=Stage.S5, dwell_days=1)
+    _, state = apply_debounce(raw_s1, state, days=2, trade_date=date(2026, 11, 20), s5_days=5, min_dwell=1)
+    result, _ = apply_debounce(raw_s1, state, days=2, trade_date=date(2026, 11, 21), s5_days=5, min_dwell=1)
+    assert result.stage is Stage.S1, "S5→S1 只该等 2 日"
+
+
+def test_min_dwell_blocks_immediate_reswitch() -> None:
+    """刚切过去不到 min_dwell 日，条件再成立也不许切。"""
+    raw_s3 = _raw(Stage.S3)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=1)
+    _, state = apply_debounce(raw_s3, state, days=2, trade_date=date(2026, 11, 20), min_dwell=5)
+    assert state.stage is Stage.S1, "第 2 日切换，dwell=1 → 被驻留期挡住"
+    assert state.pending_days == 1, "驻留期内待确认计数照常累积"
+    # 待确认已满足 days=2，驻留期一过就能立刻切
+    for i in range(4):
+        _, state = apply_debounce(raw_s3, state, days=2, trade_date=date(2026, 11, 21 + i), min_dwell=5)
+        if state.stage is Stage.S3:
+            break
+    assert state.stage is Stage.S3
+
+
+def test_dwell_days_grow_while_stage_holds() -> None:
+    raw_s1 = _raw(Stage.S1)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=3)
+    _, state = apply_debounce(raw_s1, state, days=2, trade_date=date(2026, 11, 20))
+    assert state.dwell_days == 4
+
+
+def test_pullback_keeps_s1_when_trend_intact() -> None:
+    """跌破 MA 但斜率仍向上、均线仍多头 → 仍是上升趋势，不落「无结构」。"""
+    raw_s5 = _raw(Stage.S5, close=9.8, ma=10.0, slope=0.02, alignment=3)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=1)
+    for i in range(4):
+        result, state = apply_debounce(
+            raw_s5, state, days=2, trade_date=date(2026, 11, 20 + i),
+            s5_days=3, min_dwell=1, pullback_eps=0.03,
+        )
+        assert result.stage is Stage.S1
+    assert any("回调未破趋势" in reason for reason in result.reasons)
+
+
+def test_pullback_not_applied_when_slope_turns_negative() -> None:
+    raw_s5 = _raw(Stage.S5, close=9.8, ma=10.0, slope=-0.001, alignment=3)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=1)
+    for i in range(3):
+        result, state = apply_debounce(
+            raw_s5, state, days=2, trade_date=date(2026, 11, 20 + i),
+            s5_days=3, min_dwell=1, pullback_eps=0.03,
+        )
+    assert result.stage is Stage.S5
+
+
+def test_pullback_not_applied_when_drop_exceeds_tolerance() -> None:
+    raw_s5 = _raw(Stage.S5, close=9.0, ma=10.0, slope=0.02, alignment=3)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=1)
+    for i in range(3):
+        result, state = apply_debounce(
+            raw_s5, state, days=2, trade_date=date(2026, 11, 20 + i),
+            s5_days=3, min_dwell=1, pullback_eps=0.03,
+        )
+    assert result.stage is Stage.S5
+
+
+def test_pullback_ignored_without_metrics() -> None:
+    """缺指标时不猜，照常走 S5 确认（不能让缺数据把趋势冻住）。"""
+    raw_s5 = _raw(Stage.S5)
+    state = StageDebounceState(stage=Stage.S1, dwell_days=1)
+    for i in range(3):
+        result, state = apply_debounce(
+            raw_s5, state, days=2, trade_date=date(2026, 11, 20 + i),
+            s5_days=3, min_dwell=1, pullback_eps=0.03,
+        )
+    assert result.stage is Stage.S5
+
+
+@pytest.mark.parametrize("kwargs", [{"s5_days": 0}, {"min_dwell": 0}])
+def test_invalid_debounce_params_rejected(kwargs) -> None:
+    raw = _raw(Stage.S5)
+    with pytest.raises(ValueError):
+        apply_debounce(raw, StageDebounceState(), days=2, trade_date=date(2026, 11, 20), **kwargs)

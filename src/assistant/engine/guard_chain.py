@@ -114,6 +114,9 @@ def run_guard_chain(inp: GuardChainInput) -> GuardChainOutcome:
         inp.stage_state,
         days=int(params.get("stage_debounce_days")),
         trade_date=view.bars[-1].trade_date if view.bars else date.today(),
+        s5_days=int(params.get("stage_s5_confirm_days") or 0) or None,
+        min_dwell=int(params.get("stage_min_dwell_days") or 1),
+        pullback_eps=float(params.get("stage_pullback_eps") or 0.0),
     )
     traces.append(
         GuardTrace(

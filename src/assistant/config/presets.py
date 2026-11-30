@@ -202,6 +202,31 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         strictness="higher",
         description="连续 N 日满足新阶段条件才切换（需求 §5.14.2）",
     ),
+    "stage_s5_confirm_days": ParamSpec(
+        key="stage_s5_confirm_days", group=_S, label="进入 S5 的确认天数", kind="int",
+        standard=3, loose=2, strict=4,
+        minimum=1, maximum=8,
+        strictness="higher",
+        provisional=True,
+        description="S5 是「不满足 S1–S4」的兜底结论，比趋势更易被一日噪音满足，进入需更长确认；"
+                    "反向（S5→趋势）仍用 stage_debounce_days",
+    ),
+    "stage_min_dwell_days": ParamSpec(
+        key="stage_min_dwell_days", group=_S, label="阶段最小驻留期", kind="int",
+        standard=5, loose=3, strict=8,
+        minimum=1, maximum=20,
+        strictness="higher",
+        provisional=True,
+        description="切到新阶段后至少待满 N 个交易日才允许再切（S0 除外）；期间待确认计数照常累积",
+    ),
+    "stage_pullback_eps": ParamSpec(
+        key="stage_pullback_eps", group=_S, label="上升趋势回调容忍", kind="ratio",
+        standard=0.03, loose=0.05, strict=0.02,
+        minimum=0.0, maximum=0.10,
+        strictness="lower",
+        provisional=True,
+        description="斜率仍向上且均线多头时，回踩 MA 未超此幅度仍算 S1（不算 S5 无结构）；0=关闭",
+    ),
     "min_valid_bars": ParamSpec(
         key="min_valid_bars", group=_S, label="最少有效 bar 数", kind="int",
         standard=20, minimum=20, maximum=120,

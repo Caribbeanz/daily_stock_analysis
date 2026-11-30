@@ -12,10 +12,14 @@ import pytest
 from src.assistant import backtest_replay as module
 from src.assistant.backtest import PlanRound
 from src.assistant.backtest_replay import (
+    B21_NOTIONAL,
     ReplayConfig,
     ReplayState,
+    _b21_metrics,
     _drop_overlaps,
     _exit_levels,
+    _health_metrics,
+    _plan_rows,
     load_state,
     market_views_from_index,
     replay,
@@ -62,12 +66,14 @@ def _branch(price: float = 10.0, valid_days: int = 2) -> SimpleNamespace:
     )
 
 
-def _outcome(code: str = "600000", *, plans=None, trend: str = "上升") -> SimpleNamespace:
+def _outcome(code: str = "600000", *, plans=None, trend: str = "上升", key_levels=None) -> SimpleNamespace:
     return SimpleNamespace(
         result=SimpleNamespace(
             code=code,
             plans=tuple(plans or ()),
-            key_levels=(KeyLevel(price=9.4, kind="support", source="重要均线"),),
+            key_levels=key_levels if key_levels is not None else (
+                KeyLevel(price=9.4, kind="support", source="重要均线"),
+            ),
             stage_result=SimpleNamespace(stage=SimpleNamespace(value=Stage.S1.value)),
             conclusion=SimpleNamespace(trend=trend, advice=Action.BUY),
         ),
@@ -87,6 +93,12 @@ class TestGuards:
     def test_replay_requires_bars(self) -> None:
         with pytest.raises(ValueError):
             replay(days=[DAY0], bars_by_code={}, config=_config())
+
+    def test_rejects_non_positive_exit_factor(self) -> None:
+        with pytest.raises(ValueError):
+            _config(take_profit_factor=0)
+        with pytest.raises(ValueError):
+            _config(stop_loss_factor=-1)
 
 
 class TestSlicingAndSkip:
@@ -208,6 +220,296 @@ class TestRounds:
 
         assert stop_loss == 9.5
         assert take_profit == 11.0
+
+    def test_exit_factors_scale_structural_distance_only(self) -> None:
+        """出场系数只缩放结构位距离，不改入场计划；缺阻力时不凭空造止盈价。"""
+        levels = (
+            KeyLevel(price=9.5, kind="support", source="均线"),
+            KeyLevel(price=11.0, kind="resistance", source="前高"),
+        )
+        outcome = _outcome(plans=[_branch()], key_levels=levels)
+        base = _plan_rows(outcome.result, DAY0)[0]
+        assert (base["stop_loss"], base["take_profit"]) == (9.5, 11.0)
+
+        scaled = _plan_rows(
+            outcome.result, DAY0, take_profit_factor=2.0, stop_loss_factor=0.5
+        )[0]
+        assert scaled["stop_loss"] == pytest.approx(9.75)
+        assert scaled["take_profit"] == pytest.approx(12.0)
+        assert scaled["date"] == base["date"]
+        assert scaled["trigger_price"] == base["trigger_price"]
+        assert scaled["shares"] == base["shares"]
+
+        no_resistance = _outcome(plans=[_branch()])
+        row = _plan_rows(no_resistance.result, DAY0, take_profit_factor=2.0)[0]
+        assert row["take_profit"] is None
+
+    def test_exit_factors_recorded_in_stats(self, monkeypatch) -> None:
+        bars = _series(8)
+        _patch_chain(monkeypatch, lambda inp: _outcome())
+        result = replay(
+            days=_days(bars),
+            bars_by_code={"600000": bars},
+            config=_config(take_profit_factor=1.5, stop_loss_factor=0.8),
+        )
+        assert result.stats["exit_factors"] == {
+            "take_profit_factor": 1.5,
+            "stop_loss_factor": 0.8,
+            "max_hold_days": 60,
+        }
+
+    def test_replay_stats_include_b21_and_health(self, monkeypatch) -> None:
+        bars = _series(8)
+        bars[3] = _bar(bars[3].trade_date, open_=10.3, high=10.4, low=9.9, close=10.2)
+        bars[4] = _bar(bars[4].trade_date, open_=9.3, high=9.5, low=9.0, close=9.1)
+        plan_day = bars[2].trade_date
+
+        def fake_chain(inp):  # noqa: ANN001, ANN202
+            if inp.expected_data_date == plan_day:
+                return _outcome(plans=[_branch()])
+            return _outcome()
+
+        _patch_chain(monkeypatch, fake_chain)
+        result = replay(days=_days(bars), bars_by_code={"600000": bars}, config=_config())
+
+        assert result.stats["b21"]["trades"] == 1
+        assert result.stats["b21"]["basis"] == "fixed_notional"
+        assert result.stats["health"]["available"] is True
+        assert "action_distribution" in result.stats["health"]
+        assert "checks" in result.stats["health"]
+
+    def test_b21_metrics_use_fixed_notional_and_bucket_actions(self) -> None:
+        days = [DAY0 + timedelta(days=i) for i in range(60)]
+        bars = [
+            _bar(day, open_=10.0, high=10.2, low=9.8, close=10.0)
+            for day in days
+        ]
+        win = PlanRound(
+            code="600000",
+            branch_id="b1",
+            action=Action.ADD.value,
+            entry_date=days[2],
+            entry_price=10.0,
+            exit_date=days[10],
+            exit_price=11.0,
+            exit_reason="take_profit",
+            days_held=8,
+            closed=True,
+        )
+        loss = PlanRound(
+            code="600000",
+            branch_id="b2",
+            action=Action.ADD.value,
+            entry_date=days[20],
+            entry_price=10.0,
+            exit_date=days[30],
+            exit_price=8.0,
+            exit_reason="stop_loss",
+            days_held=10,
+            closed=True,
+        )
+        probe = PlanRound(
+            code="600001",
+            branch_id="b3",
+            action=Action.PROBE.value,
+            entry_date=days[35],
+            entry_price=10.0,
+            exit_date=days[40],
+            exit_price=10.5,
+            exit_reason="take_profit",
+            days_held=5,
+            closed=True,
+        )
+        metrics = _b21_metrics(
+            [win, loss, probe],
+            {"600000": bars, "600001": bars},
+            days,
+            cost_bps=3.0,
+        )
+        assert metrics["basis"] == "fixed_notional"
+        assert metrics["notional"] == B21_NOTIONAL
+        assert metrics["trades"] == 3
+        assert metrics["win_rate"] == pytest.approx(2 / 3, abs=1e-4)
+        assert metrics["net_pnl"] < 0, "两笔大亏一笔小赚，合计应为负"
+        assert metrics["max_drawdown_pct"] < 0
+        assert set(metrics["by_month"]) == {"2026-11", "2026-12"}
+        assert metrics["by_action"][Action.ADD.value]["trades"] == 2
+        assert metrics["by_code"]["600000"]["trades"] == 2
+        assert metrics["by_sector"]["未映射"]["trades"] == 3
+        assert metrics["probe"]["trades"] == 1
+        assert metrics["capital"] >= B21_NOTIONAL
+        assert metrics["annualized_return_pct"] is not None
+
+    def test_health_metrics_flags_overactive_rewrites_and_flips(self) -> None:
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        advice = {
+            "600000": [
+                (days[0], Action.ADD.value),
+                (days[1], Action.WATCH.value),
+                (days[2], Action.WATCH.value),
+                (days[3], Action.ADD.value),
+            ],
+            "600001": [(days[0], Action.HOLD.value), (days[1], Action.HOLD.value)],
+        }
+        stages = {
+            "600000": [
+                (days[0], Stage.S1.value),
+                (days[1], Stage.S1.value),
+                (days[2], Stage.S2.value),
+                (days[3], Stage.S3.value),
+            ],
+            "600001": [(days[0], Stage.S1.value), (days[1], Stage.S1.value)],
+        }
+        from collections import Counter
+
+        health = _health_metrics(
+            advice,
+            stages,
+            # 用真实 rule_id：两条都是「有条件允许」阶段的改写，不在绝对规则集合里，
+            # 所以整批改写都算「越权」，判据应当判越界。
+            Counter({"stage_s4_wait_confirm": 3, "stage_s1_no_countertrend_trim": 1}),
+            2,
+            days,
+            flip_cap=0.25,
+            stage_cap=8,
+        )
+        assert health["available"] is True
+        assert health["flip_rate"]["median"] == pytest.approx(1 / 3, abs=1e-3)
+        assert health["stage_switch_per_year"]["median"] == pytest.approx(1.0, abs=0.01)
+        assert health["max_watch_days"]["max"] == 2
+        assert health["rewrite_attribution"]["single_rule_share"] == 0.75
+        assert health["rewrite_attribution"]["other_rules_share"] == 1.0
+        assert health["checks"]["flip_rate"] is False
+        assert health["checks"]["rewrite_conflict"] is False
+        assert health["checks"]["max_watch_days"] is None, "回放不跟踪持仓，连续观望不适用"
+        assert health["max_watch_days"]["applicable"] is False
+
+    def test_stage_switch_check_ignores_s5_round_trips(self) -> None:
+        """S1→S5→S1 是「犹豫后回到原判断」，不该按 2 次切换判越界。
+
+        需求 §5.4 第③条的目的是检测策略反复改主意导致的塌缩；S5 是「判不出来」的
+        兜底态，不是一种方向判断。逐次口径把它记成 2 次，合并口径记 0 次。
+        """
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        # 逐次：S1 S5 S1 S5 S1 → 4 次切换 / 1 年 = 4；方向性转换：全 S1 → 0
+        stages = {
+            "600000": [
+                (days[0], Stage.S1.value),
+                (days[1], Stage.S5.value),
+                (days[2], Stage.S1.value),
+                (days[3], Stage.S5.value),
+                (days[4], Stage.S1.value),
+            ]
+        }
+        advice = {"600000": [(d, Action.HOLD.value) for d in days[:5]]}
+        from collections import Counter
+
+        health = _health_metrics(
+            advice, stages, Counter(), 0, days, flip_cap=0.25, stage_cap=8
+        )
+        assert health["stage_switch_per_year"]["median"] == pytest.approx(4.0, abs=0.01)
+        assert health["stage_core_transition_per_year"]["median"] == pytest.approx(0.0, abs=0.01)
+        assert health["stage_switch_per_year"]["basis"] == "diagnostic"
+        assert health["stage_core_transition_per_year"]["basis"] == "checks"
+        assert health["checks"]["stage_switch"] is True, "S5 往返不该判越界"
+
+    def test_stage_switch_check_still_flags_real_direction_flips(self) -> None:
+        """合并 S5 后仍要能抓到真正的方向来回：S1→S3→S1→S3 是 3 次转换。"""
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        stages = {
+            "600000": [
+                (days[0], Stage.S1.value),
+                (days[1], Stage.S3.value),
+                (days[2], Stage.S1.value),
+                (days[3], Stage.S3.value),
+            ]
+        }
+        advice = {"600000": [(d, Action.HOLD.value) for d in days[:4]]}
+        from collections import Counter
+
+        health = _health_metrics(
+            advice, stages, Counter(), 0, days, flip_cap=0.25, stage_cap=8
+        )
+        assert health["stage_core_transition_per_year"]["median"] == pytest.approx(3.0, abs=0.01)
+        assert health["checks"]["stage_switch"] is True
+        # 同样的序列按更紧的线（严格档 6）仍应过，但 8 次方向转换必然越界
+        tight = _health_metrics(
+            advice, stages, Counter(), 0, days, flip_cap=0.25, stage_cap=2
+        )
+        assert tight["checks"]["stage_switch"] is False, "真方向翻转必须能被判越界"
+
+    def test_rewrite_conflict_ignores_absolute_rules(self) -> None:
+        """S3/S5 是需求明文的绝对禁买规则，需求自己要求它们「占绝大多数」，
+        所以它们占比高不是「规则与评分表冲突」，判据只看这两条之外的改写。"""
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        advice = {"600000": [(d, Action.WATCH.value) for d in days[:3]]}
+        stages = {"600000": [(d, Stage.S5.value) for d in days[:3]]}
+        from collections import Counter
+
+        health = _health_metrics(
+            advice,
+            stages,
+            Counter({
+                "stage_s5_no_structure": 836,
+                "stage_s4_wait_confirm": 28,
+                "stage_s4_no_scale_in": 1,
+            }),
+            836,
+            days,
+            flip_cap=0.25,
+            stage_cap=8,
+        )
+        rewrite = health["rewrite_attribution"]
+        assert rewrite["single_rule_share"] == pytest.approx(836 / 865, abs=1e-4)
+        assert rewrite["structural_share"] == pytest.approx(836 / 865, abs=1e-4)
+        assert rewrite["other_rules_share"] == pytest.approx(29 / 865, abs=1e-4)
+        assert rewrite["dominant_rule"] == "stage_s5_no_structure"
+        assert rewrite["single_rule_basis"] == "diagnostic"
+        assert health["checks"]["rewrite_conflict"] is True, "S5 独占不该判越界"
+
+    def test_rewrite_conflict_flags_overreach_by_conditional_rules(self) -> None:
+        """S1/S2/S4 是「有条件允许」的阶段；它们被大量改写才说明规则越权。"""
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        advice = {"600000": [(d, Action.WATCH.value) for d in days[:3]]}
+        stages = {"600000": [(d, Stage.S4.value) for d in days[:3]]}
+        from collections import Counter
+
+        health = _health_metrics(
+            advice,
+            stages,
+            Counter({"stage_s5_no_structure": 70, "stage_s4_wait_confirm": 30}),
+            0,
+            days,
+            flip_cap=0.25,
+            stage_cap=8,
+        )
+        assert health["rewrite_attribution"]["other_rules_share"] == pytest.approx(0.3, abs=1e-4)
+        assert health["checks"]["rewrite_conflict"] is True, "刚好 30% 不该越界"
+
+        over = _health_metrics(
+            advice,
+            stages,
+            Counter({"stage_s5_no_structure": 60, "stage_s4_wait_confirm": 40}),
+            0,
+            days,
+            flip_cap=0.25,
+            stage_cap=8,
+        )
+        assert over["checks"]["rewrite_conflict"] is False, "40% 越界"
+
+    def test_rewrite_conflict_is_none_without_rewrites(self) -> None:
+        """没有任何改写时是「无可判据」，不是「通过」——两者不能混。"""
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        advice = {"600000": [(d, Action.HOLD.value) for d in days[:3]]}
+        stages = {"600000": [(d, Stage.S1.value) for d in days[:3]]}
+        from collections import Counter
+
+        health = _health_metrics(
+            advice, stages, Counter(), 0, days, flip_cap=0.25, stage_cap=8
+        )
+        assert health["rewrite_attribution"]["total"] == 0
+        assert health["checks"]["rewrite_conflict"] is None
+        assert health["rewrite_attribution"]["dominant_rule"] is None
 
     def test_overlap_is_not_double_counted(self, monkeypatch) -> None:
         """同一标的已有未平回合时，后续触发不再建仓（组合层约束的保守近似）。"""

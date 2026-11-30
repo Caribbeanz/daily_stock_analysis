@@ -84,6 +84,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--override", action="append", help="参数覆盖 key=value（只做对照实验用），可多次")
     parser.add_argument("--entry-gate", choices=["off", "market_weak"], default="off",
                         help="入场硬门槛（对照实验，默认 off）：market_weak=当日大盘档偏弱时不新开仓")
+    parser.add_argument("--take-profit-factor", type=float, default=1.0,
+                        help="出场对照实验：止盈＝入场价+系数×(最近阻力−入场价)，默认 1.0 为结构位")
+    parser.add_argument("--stop-loss-factor", type=float, default=1.0,
+                        help="出场对照实验：止损＝入场价−系数×(入场价−最近支撑)，默认 1.0 为结构位")
+    parser.add_argument("--portfolio-mode", choices=["off", "ledger"], default="off",
+                        help="组合口径：off=固定持仓视图（默认，回合前瞻模拟）；"
+                             "ledger=逐日推进的现金/持仓账本（真实净值曲线，不建模部分成交）")
+    parser.add_argument("--initial-capital", type=float, default=None,
+                        help="账本模式初始资金；缺省取 500000（PortfolioView 的默认总资金）")
     parser.add_argument("--index", default=None,
                         help="大盘指数符号（如 sh000001）；给了才注入 M1 环境档，缺省不注入")
     parser.add_argument("--sectors", action="store_true",
@@ -138,6 +147,10 @@ def main(argv: list[str] | None = None) -> int:
         adjust=args.adjust,
         dividend_tax_rate=args.dividend_tax,
         entry_gate=args.entry_gate,
+        take_profit_factor=args.take_profit_factor,
+        stop_loss_factor=args.stop_loss_factor,
+        portfolio_mode=args.portfolio_mode,
+        initial_capital=args.initial_capital,
         round_config=RoundConfig(
             cost_bps=args.cost_bps,
             max_hold_days=args.max_hold,
