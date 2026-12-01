@@ -93,6 +93,11 @@ def main(argv: list[str] | None = None) -> int:
                              "ledger=逐日推进的现金/持仓账本（真实净值曲线，不建模部分成交）")
     parser.add_argument("--initial-capital", type=float, default=None,
                         help="账本模式初始资金；缺省取 500000（PortfolioView 的默认总资金）")
+    parser.add_argument("--sell-writeback", choices=["off", "next_open"], default="off",
+                        help="卖出建议回写（对照实验，需 --portfolio-mode ledger）："
+                             "next_open=次日开盘执行，清仓全平、减仓卖一半；默认 off 为现状")
+    parser.add_argument("--sell-trim-once", action="store_true",
+                        help="减仓只执行一次（对照实验，需 --sell-writeback next_open）")
     parser.add_argument("--index", default=None,
                         help="大盘指数符号（如 sh000001）；给了才注入 M1 环境档，缺省不注入")
     parser.add_argument("--sectors", action="store_true",
@@ -151,6 +156,8 @@ def main(argv: list[str] | None = None) -> int:
         stop_loss_factor=args.stop_loss_factor,
         portfolio_mode=args.portfolio_mode,
         initial_capital=args.initial_capital,
+        sell_writeback=args.sell_writeback,
+        sell_trim_once=args.sell_trim_once,
         round_config=RoundConfig(
             cost_bps=args.cost_bps,
             max_hold_days=args.max_hold,

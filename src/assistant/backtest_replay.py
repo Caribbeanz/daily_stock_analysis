@@ -266,6 +266,14 @@ class ReplayConfig:
     portfolio_mode: str = "off"
     #: 账本模式的初始资金；缺省取 ``portfolio.total_capital``（不回退到别的数）
     initial_capital: float | None = None
+    #: 卖出建议回写（**只做对照实验，默认 off**）：
+    #: ``off`` = 现状（守卫链的减仓/清仓只记账不成交，出场只认止损/止盈/到期）；
+    #: ``next_open`` = 次日开盘执行——清仓全平、减仓卖一半（比例见 ``portfolio_ledger._SELL_RATIO``）。
+    #: 只在 ``portfolio_mode="ledger"`` 下有意义；回合口径没有持仓状态可减。
+    sell_writeback: str = "off"
+    #: 减仓只执行一次（对照实验，需 ``sell_writeback != "off"``）：守卫链的「减仓」是持续
+    #: 状态，趋势没转好就天天给；按比例天天减会变成慢性清仓。默认 False = 每次建议都减。
+    sell_trim_once: bool = False
     max_days: int | None = None
     progress_every: int = 20
     checkpoint_every: int = 20
@@ -287,6 +295,13 @@ class ReplayConfig:
             raise ValueError("portfolio_mode 只能是 off 或 ledger")
         if self.initial_capital is not None and self.initial_capital <= 0:
             raise ValueError("initial_capital 必须为正")
+        if self.sell_writeback not in ("off", "next_open"):
+            raise ValueError("sell_writeback 只能是 off 或 next_open")
+        if self.sell_writeback != "off" and self.portfolio_mode != "ledger":
+            # 回合口径没有持仓演化，卖出建议无处回写：静默忽略等于「开了开关没生效」
+            raise ValueError("sell_writeback 只能在 portfolio_mode=ledger 下开启")
+        if self.sell_trim_once and self.sell_writeback == "off":
+            raise ValueError("sell_trim_once 需要先打开 sell_writeback")
         if self.portfolio_mode == "ledger" and self.holdings:
             # 起点持仓要扣现金、要算成本，账本没有「凭空多出一笔仓位」的口径；
             # 与其静默忽略，不如直接拒绝，免得结果里多出解释不清的收益
@@ -523,6 +538,33 @@ def _plan_rows(
             }
         )
     return rows
+
+
+def _to_cash_coords(
+    rows: Iterable[Mapping[str, Any]],
+    factors: Mapping[str, Mapping[date, float]],
+    day: date,
+) -> list[dict[str, Any]]:
+    """把计划价位从**技术面坐标**（含分红前复权）换算到**现金坐标**（不复权）。
+
+    只换算价格字段（``trigger_price`` / ``stop_loss`` / ``take_profit``），股数、有效期、
+    动作、场景一概不动——换算的是「同一个价位在两套坐标下的数值」，不是改计划。
+
+    因子取**下单当日**的 ``adj_close / raw_close``：成交发生在之后的交易日，若中间跨了
+    除权日，换算后的价位会与当日真实价位有一点偏差（分红越大偏得越多）。这是双坐标
+    必须付的代价，换来的是「除权日不再假跌破」，已在 ``not_modelled`` 写明。
+    """
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        price_factor = (factors.get(str(row.get("code"))) or {}).get(day, 1.0)
+        new = dict(row)
+        if price_factor and price_factor != 1.0:
+            for key in ("trigger_price", "stop_loss", "take_profit"):
+                value = new.get(key)
+                if isinstance(value, (int, float)) and value > 0:
+                    new[key] = float(value) / price_factor
+        out.append(new)
+    return out
 
 
 def _apply_entry_gate(
@@ -1000,6 +1042,16 @@ def replay(
     history: dict[str, list[Bar]] = {
         code: sorted(bars_by_code[code], key=lambda bar: bar.trade_date) for code in codes
     }
+    #: 不复权原始序列：账本结算、现金、市值、派息全部只认这一份。
+    #: **必须是浅拷贝**：下面把 ``history[code]`` 换成复权序列时改的是同一个 dict，
+    #: 直接赋值会让两套坐标指到同一个 list，账本就会拿复权价扣现金（这个坑踩过）
+    raw_history: dict[str, list[Bar]] = dict(history)
+    #: 双坐标换算因子 ``adj_close / raw_close``（按标的、按交易日）：
+    #: 技术面用含分红序列、现金用原始价，两套坐标的桥就这两个用途——
+    #: ① 计划价位从技术面坐标换算到现金坐标（挂单前）；② 持仓成本换算到技术面坐标（喂守卫链）。
+    coord_factor: dict[str, dict[date, float]] = {}
+    #: 不复权收盘价索引：股息率的分母、以及任何「现金数 ÷ 价格」的比值都要用它
+    raw_close_index: dict[str, dict[date, float]] = {}
     dividend_applied = dividend_skipped = dividend_missing = 0
     dividend_cash = 0.0
     if cfg.adjust == "total_return" and cfg.portfolio_mode != "ledger":
@@ -1015,10 +1067,27 @@ def replay(
             dividend_skipped += outcome.skipped
             dividend_cash += outcome.cash_per_share
     elif cfg.adjust == "total_return":
-        # 账本按不复权价结算：前复权价与固定现金不在同一坐标系，用它扣现金会把净值
-        # 系统性算低（复权价只有真实价的七成时，等于「花 5 万买了实际值 7 万的股票」）。
-        # 分红改成持仓期派现、送股按比例加股，见 portfolio_ledger
-        dividend_missing = sum(1 for code in codes if not (dividend_events or {}).get(code))
+        # **双坐标（D-45）**：账本按不复权价结算（前复权价与固定现金不在同一坐标系，
+        # 用它扣现金会把净值系统性算低），但技术面必须用含分红序列——否则除权日的
+        # 跳空会被当成「跌破」，MA 与结构位也会被一次分红永久压低。
+        # 以前这里是「账本模式下技术面也退回原始价」，代价是除权日出现假跌破；现补齐。
+        events_map = dividend_events or {}
+        for code in codes:
+            events = list(events_map.get(code) or ())
+            if not events:
+                dividend_missing += 1
+                continue
+            outcome = apply_total_return(raw_history[code], events, tax_rate=cfg.dividend_tax_rate)
+            adjusted = list(outcome.bars)
+            history[code] = adjusted
+            dividend_applied += outcome.applied
+            dividend_skipped += outcome.skipped
+            dividend_cash += outcome.cash_per_share
+            coord_factor[code] = {
+                raw.trade_date: (adj.close / raw.close if raw.close else 1.0)
+                for raw, adj in zip(raw_history[code], adjusted)
+            }
+            raw_close_index[code] = {bar.trade_date: bar.close for bar in raw_history[code]}
     calc_version = RuleFingerprint(param_hash=cfg.params.param_hash).calc_version()
     if cfg.adjust == "total_return":
         work.bump("dividend_events_applied", dividend_applied)
@@ -1092,12 +1161,14 @@ def replay(
             round_config=cfg.round_config,
             dividend_events=dividend_events or {},
             dividend_tax_rate=cfg.dividend_tax_rate,
+            trim_once=cfg.sell_trim_once,
         )
     closes_by_day: dict[date, dict[str, float]] = {}
     last_close: dict[str, float] = {}
     if ledger is not None:
+        # 市值与净值只能按**不复权价**算：复权价锚在最新价，拿它乘股数得到的不是钱
         for code in codes:
-            for bar in history[code]:
+            for bar in raw_history[code]:
                 closes_by_day.setdefault(bar.trade_date, {})[code] = bar.close
 
     for position, day in enumerate(ordered):
@@ -1114,8 +1185,11 @@ def replay(
             # 先用今日 K 线结算存量仓与挂单，再让守卫链看到更新后的持仓——
             # 顺序反了就会拿昨天的持仓帮今天做决策，等价于前视一个交易日的仓位状态
             ledger.begin_day(day)
-            ledger.settle(day, history)
-            ledger.fill(day, history)
+            ledger.settle(day, raw_history)
+            # 止损优先，其次才是主动减仓；两者都在买入判定之前，卖出的钱当天可以再买
+            # （A 股当日卖出资金可用不可取，这里按可用处理，已在 not_modelled 注明）
+            ledger.execute_sells(day, raw_history)
+            ledger.fill(day, raw_history)
             day_portfolio = ledger.portfolio_view(last_close)
         else:
             day_portfolio = cfg.portfolio
@@ -1133,6 +1207,12 @@ def replay(
                 work.bump("skipped_stale_bars")
                 continue
             window = upto[-cfg.lookback_bars :]
+            # 双坐标下的当日复权因子：技术面序列 × 它 = 现金价；只在账本模式才会 != 1
+            factor = (coord_factor.get(code) or {}).get(day, 1.0)
+            # 股息率 = 每股现金分红 ÷ 收盘价，分子是现金、分母也必须是现金价
+            raw_close = window[-1].close
+            if coord_factor:
+                raw_close = (raw_close_index.get(code) or {}).get(day, raw_close)
             trend, advice = work.previous.get(code, ("", ""))
             valuation_row: ValuationRow | None = None
             series_meta = valuation_series.get(code)
@@ -1145,7 +1225,9 @@ def replay(
                 name=code,
                 bars=window,
                 position=(
-                    ledger.position_view(code, day)
+                    # 成本是不复权的现金数，而 window 的收盘价是复权价：不换算的话
+                    # 浮盈会被累计分红因子系统性抬高（2 年 10% 股息就是 +10pp 的假浮盈）
+                    ledger.position_view(code, day, factor=factor)
                     if ledger is not None
                     else cfg.position(code, window[-1].close)
                 ),
@@ -1154,7 +1236,7 @@ def replay(
                     [valuation_row] if valuation_row is not None else [],
                     events_by_code.get(code, ()),
                     day,
-                    window[-1].close,
+                    raw_close,
                     yield_percentile=yield_pct_by_code.get(code, {}).get(day),
                 ),
                 fundamental=fundamental_view_from_reports(reports_by_code.get(code, ()), day),
@@ -1208,6 +1290,17 @@ def replay(
             advice = getattr(outcome.result.conclusion, "advice", None)
             if advice is not None:
                 advice_series.setdefault(code, []).append((day, advice.value))
+                if (
+                    ledger is not None
+                    and cfg.sell_writeback != "off"
+                    and advice in (Action.TRIM, Action.CLEAR)
+                ):
+                    # 建议是收盘后得出的，最早次日开盘成交；挂不上（没持仓）只计数
+                    ledger.queue_sell(
+                        day,
+                        code,
+                        "advice_clear" if advice is Action.CLEAR else "advice_trim",
+                    )
             stage_series.setdefault(code, []).append(
                 (day, outcome.result.stage_result.stage.value)
             )
@@ -1246,6 +1339,10 @@ def replay(
             if ledger is not None:
                 # 账本模式：把计划挂成条件单，成交与出场都由账本在后续交易日推进，
                 # 这里不做前瞻模拟——否则同一笔会被「模拟一遍 + 账本再走一遍」算两次
+                if coord_factor:
+                    # 计划价位来自复权序列，账本按不复权价成交：不换算就是拿「复权价 10 元」
+                    # 去撮合「真实价 12 元」，要么永不成交，要么在错误的价位成交
+                    day_plans = _to_cash_coords(day_plans, coord_factor, day)
                 ledger.place(day, day_plans)
                 missing = sum(1 for plan in day_plans if plan.get("stop_loss") is None)
                 if missing:
@@ -1356,7 +1453,18 @@ def replay(
     stats["not_modelled"] = modeled + (
         [
             "账本模式已建模现金约束与一标的一仓；仍不建模部分成交、涨跌停与停牌期价格",
-            "守卫链的卖出类建议不回写成交，出场只认结构止损/止盈/最长持有",
+            (
+                "双坐标：技术面用含分红前复权序列，现金按不复权价结算；计划价位在下单日"
+                "按 adj/raw 因子换算到现金价，跨除权日成交时换算价与当日真实价有偏差"
+                if coord_factor
+                else "价格只用不复权序列：除权日的跳空会进技术面（已知假跌破，见 coords）"
+            ),
+            (
+                "卖出建议按次日开盘回写（清仓全平、减仓卖一半），停牌顺延、不顺延撤销"
+                if cfg.sell_writeback != "off"
+                else "守卫链的卖出类建议不回写成交，出场只认结构止损/止盈/最长持有"
+            ),
+            "卖出所得资金当日即可再买入（A 股实为可用不可取，此处按可用处理）",
         ]
         if ledger is not None
         else [
@@ -1365,7 +1473,24 @@ def replay(
     ) + [
         "大盘缺失日：M1 环境档与「大盘 ≤ 警示」风险不触发（见 market_missing_days）",
     ]
-    stats["adjust"] = "raw+dividend_cash" if ledger is not None else cfg.adjust
+    stats["adjust"] = (
+        "dual(raw_cash+total_return_tech)"
+        if coord_factor
+        else ("raw+dividend_cash" if ledger is not None else cfg.adjust)
+    )
+    #: 两套坐标必须能一眼看清：技术面吃什么价、现金吃什么价。混着用就会像
+    #: D-41 那样「除权日假跌破」，或者反过来「拿复权价扣现金、净值被算低」
+    stats["coords"] = {
+        "technical": "total_return" if cfg.adjust == "total_return" else "raw",
+        "cash": "raw" if ledger is not None else None,
+        "bridged_codes": len(coord_factor),
+        "mode": (
+            "dual" if coord_factor
+            else ("single" if ledger is not None else "technical_only")
+        ),
+    }
+    stats["sell_writeback"] = cfg.sell_writeback
+    stats["sell_trim_once"] = cfg.sell_trim_once
     stats["dividend_tax_rate"] = cfg.dividend_tax_rate
     #: 入场门槛（对照实验）：``off`` 是产品默认；``blocked_plans`` 是「偏弱日被挡掉的计划数」。
     #: 记在这里是为了让两组对照能看出「差的是门槛还是别的」。

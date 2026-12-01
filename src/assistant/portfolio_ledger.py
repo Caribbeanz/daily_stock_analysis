@@ -24,10 +24,18 @@ K 线把整个回合模拟完。它算得准「这一笔会怎样」，但**不�
 
 ## 本模块不做的（会写进 ``notes``，不假装做过）
 
-- 做 T 分支、分级止损的多档减仓：卡片的 ``T仓买入/卖出`` 与分批减仓没有成交模型；
+- 做 T 分支、分级止损的多档减仓：卡片的 ``T仓买入/卖出`` 与分级减仓没有成交模型；
 - 部分成交、涨跌停无法成交、停牌期间的价格假设：停牌日只是「不推进、不判定」；
-- 守卫链的**卖出类建议**不回写成交：它不是回合起点，硬造一个「减仓成交」会让
-  出场归因（止损/止盈/到期）失真。卖出仍由结构止损/止盈/最长持驱动。
+- 守卫链的**卖出类建议只有在调用方显式挂单时才会成交**（``queue_sell``）：账本自己不会
+  去猜「减仓该减多少」，比例由调用方给（见 ``_SELL_RATIO``）。不挂单时行为与 D-41 一致，
+  出场仍只认结构止损/止盈/最长持有。
+
+## 卖出建议为什么走「次日开盘」
+
+``queue_sell`` 记的是**当日收盘后**才产生的建议，最早下一交易日成交——与买入挂单同一条
+纪律，绝不拿当天收盘价回头成交。代价是「今日清仓」实际卖在次日开盘，隔夜跳空全吃；
+这是保守假设，也符合 T 日结论只能 T+1 执行的现实约束。停牌日卖不掉就顺延到复牌首日
+（实盘也只能这样），不顺延撤销；持仓已不在则丢弃。
 
 ## 为什么必须用不复权价
 
@@ -37,8 +45,14 @@ K 线把整个回合模拟完。它算得准「这一笔会怎样」，但**不�
 股票」，净值被系统性低估，且低估幅度随该股送转强度变化。
 
 所以账本**只认不复权价**（需求 §4.6.4 的原始口径），分红按现金流派发、送股按比例增加
-股数。代价是不复权序列在除权日有跳空，技术面会看到一次「假跌破」——这是实盘用不复权
-图看盘时同样存在的事实，不掩盖。
+股数。
+
+但「账本用不复权」不等于「技术面也用不复权」：同一根 K 线在两套坐标下数值不同，除权日
+的跳空在复权序列里根本不存在，用原始价算 MA/结构位会看到一次**假跌破**。所以回放层做
+**双坐标**（D-45）：技术面用含分红前复权序列，现金用原始价，两者靠两个换算桥连接——
+① 计划价位在下单日按 ``adj/raw`` 因子换算到现金价（否则用复权价去撮合真实价，要么
+不成交要么错价成交）；② ``position_view(factor=)`` 把成本换算到技术面坐标（否则浮盈被
+累计分红因子抬高）。本模块只负责「拿到什么价就按什么价算」，坐标由调用方决定。
 """
 
 from __future__ import annotations
@@ -54,12 +68,17 @@ from src.assistant.backtest import PlanRound, RoundConfig, _trigger_hit
 from src.assistant.data.dividend import DividendEvent
 from src.assistant.domain import Bar, PortfolioView, PositionView
 
-__all__ = ["LedgerHolding", "LedgerOrder", "PortfolioLedger"]
+__all__ = ["LedgerHolding", "LedgerOrder", "PendingSell", "PortfolioLedger"]
 
 logger = logging.getLogger(__name__)
 
 #: A 股最小交易单位；只在现金不足需要缩量时才按手取整，不改变守卫链给的原始股数
 LOT_SIZE = 100
+
+#: 卖出建议的成交比例：清仓全平，减仓卖一半。
+#: 守卫链只给「减仓」这个动作，不给股数或目标仓位（``PositionAdvice`` 是软建议、
+#: 且账本模式下目标仓位随净值浮动），所以比例必须在这里定死并公开，不能悄悄取整。
+_SELL_RATIO = {"advice_clear": 1.0, "advice_trim": 0.5}
 
 #: 成交与净值曲线的日条目键
 CURVE_KEYS = ("day", "cash", "market_value", "equity", "holdings")
@@ -123,6 +142,29 @@ class LedgerHolding:
     days_held: int = 0
     buy_cost: float = 0.0
     round_index: int = -1
+    #: 分批卖出累计（含成本）：清空时与最后一批合并成回合行，避免分批把盈亏算丢
+    sold_shares: int = 0
+    #: 本回合是否已经减过仓（``trim_once`` 用）
+    trimmed: bool = False
+    realized_gross: float = 0.0
+    realized_cost: float = 0.0
+
+    @property
+    def realized_pnl(self) -> float:
+        return self.realized_gross - self.realized_cost
+
+
+@dataclass
+class PendingSell:
+    """一条待成交的卖出单（守卫链卖出建议的回写载体）。
+
+    ``order_date`` 口径与买入挂单一致：当日收盘后产生，最早次一交易日才成交。
+    """
+
+    code: str
+    order_date: date
+    reason: str
+    ratio: float
 
 
 @dataclass
@@ -142,10 +184,15 @@ class PortfolioLedger:
     dividend_events: Mapping[str, Sequence[DividendEvent]] = field(default_factory=dict)
     #: 红利税率，按固定比例一次性扣除（不按持有期差别化，见模块说明）
     dividend_tax_rate: float = 0.0
+    #: 减仓只做一次（对照实验）：守卫链的「减仓」是**状态**不是**事件**，趋势没转好
+    #: 就天天给，按比例天天减等于把「减仓」变成慢性清仓。打开后每个回合只减一次。
+    trim_once: bool = False
 
     cash: float = field(init=False)
     holdings: dict[str, LedgerHolding] = field(default_factory=dict, init=False)
     orders: dict[str, LedgerOrder] = field(default_factory=dict, init=False)
+    #: 待成交卖出单：一标的一条，当日新建议替换旧建议（与买入挂单同一套重挂口径）
+    pending_sells: dict[str, PendingSell] = field(default_factory=dict, init=False)
     rounds: list[PlanRound] = field(default_factory=list, init=False)
     curve: list[dict[str, Any]] = field(default_factory=list, init=False)
     counters: Counter = field(default_factory=Counter, init=False)
@@ -213,6 +260,81 @@ class PortfolioLedger:
             self.counters["orders_placed"] += 1
         return placed
 
+    # -- 卖出建议回写 -------------------------------------------------------
+    def queue_sell(self, day: date, code: str, reason: str) -> bool:
+        """把守卫链的卖出建议挂成次日开盘的卖出单；返回是否挂上。
+
+        ``reason`` 只认 ``advice_clear`` / ``advice_trim``，比例见 ``_SELL_RATIO``。
+        没有持仓、或当日已经挂过同一条建议时返回 ``False`` 且不计数——「重复挂单」
+        不是交易行为，不该出现在成交统计里。
+        """
+        if reason not in _SELL_RATIO:
+            raise ValueError(f"未知的卖出原因：{reason}")
+        if code not in self.holdings:
+            self.counters["sell_skipped_no_holding"] += 1
+            return False
+        if reason == "advice_trim" and self.trim_once and self.holdings[code].trimmed:
+            self.counters["sell_skipped_already_trimmed"] += 1
+            return False
+        existing = self.pending_sells.get(code)
+        if existing is not None and existing.order_date >= day:
+            return False
+        if existing is not None:
+            self.counters["sell_replaced"] += 1
+        self.pending_sells[code] = PendingSell(
+            code=code, order_date=day, reason=reason, ratio=_SELL_RATIO[reason]
+        )
+        self.counters[f"sell_queued_{reason}"] += 1
+        return True
+
+    def execute_sells(self, day: date, bars_by_code: Mapping[str, Sequence[Bar]]) -> int:
+        """执行昨日以前挂出的卖出单，按开盘价成交；返回成交笔数。
+
+        顺序上必须在 ``settle``（止损优先）之后、``fill``（买入）之前：先让风险规则
+        拿到仓位，再执行主动减仓，最后才允许买回。
+        """
+        sold = 0
+        for code in list(self.pending_sells):
+            pending = self.pending_sells[code]
+            holding = self.holdings.get(code)
+            if holding is None:
+                # 已按止损/到期平掉，卖出单自然作废
+                del self.pending_sells[code]
+                self.counters["sell_dropped_no_holding"] += 1
+                continue
+            if pending.order_date >= day:
+                continue
+            bar = self._bar_on(day, bars_by_code.get(code))
+            if bar is None:
+                # 停牌卖不掉：顺延到复牌首日，不顺延撤销
+                self.counters["sell_blocked_suspended"] += 1
+                continue
+            if holding.entry_date >= day:
+                # T+1：当日买入的股数不可卖，卖单顺延一天（不撤销，次日仍可执行）
+                self.counters["sell_blocked_t1"] += 1
+                continue
+            shares = self._sell_shares_for(holding, pending.ratio)
+            if shares <= 0:
+                self.counters["sell_zero_shares"] += 1
+                del self.pending_sells[code]
+                continue
+            self._sell_shares(holding, day, float(bar.open), shares, pending.reason)
+            sold += 1
+            # 卖到 0 股时 _sell_shares 已经顺手清掉这条挂单，这里 pop 足够
+            self.pending_sells.pop(code, None)
+        return sold
+
+    def _sell_shares_for(self, holding: LedgerHolding, ratio: float) -> int:
+        """算这一次卖多少股：比例卖出按手向下取整，不足一手时改为全平。
+
+        「减仓但一手都卖不出」等于建议被静默吞掉，所以不足一手直接清掉——
+        对小仓位这就是「减仓」的最小可执行量，不做成无效动作。
+        """
+        if ratio >= 1.0:
+            return holding.shares
+        shares = _round_lot(holding.shares * ratio)
+        return shares if shares > 0 else holding.shares
+
     # -- 出场 ---------------------------------------------------------------
     def settle(self, day: date, bars_by_code: Mapping[str, Sequence[Bar]]) -> int:
         """结算存量持仓：先派息送股，再止损 / 止盈 / 到期强平；返回平掉的笔数。
@@ -277,23 +399,51 @@ class PortfolioLedger:
     def _close_position(
         self, holding: LedgerHolding, day: date, price: float, reason: str
     ) -> None:
-        shares = holding.shares
+        """整笔平仓（止损/止盈/到期）：等价的「按 100% 比例卖出」。"""
+        self._sell_shares(holding, day, price, holding.shares, reason)
+
+    def _sell_shares(
+        self, holding: LedgerHolding, day: date, price: float, shares: int, reason: str
+    ) -> None:
+        """按股数卖出；卖到 0 股时把整段（含此前分批）结算进回合行。
+
+        分批卖出沿用原始 ``entry_price`` 与 ``cost_basis``，买入成本按股数比例摊出——
+        不做移动加权，否则「卖一半再卖一半」两次的成本口径会互相污染。
+        """
+        if shares <= 0:
+            return
+        shares = min(shares, holding.shares)
+        total = holding.shares
         gross = (price - holding.entry_price) * shares
         sell_cost = price * shares * self.round_config.cost_bps / 10_000.0
-        net = gross - holding.buy_cost - sell_cost
+        buy_part = holding.buy_cost * shares / total if total else 0.0
+        holding.buy_cost -= buy_part
+        holding.realized_gross += gross
+        holding.realized_cost += buy_part + sell_cost
+        holding.sold_shares += shares
+        holding.shares = total - shares
         self.cash += price * shares - sell_cost
         self.counters[f"exit_{reason}"] += 1
+        if shares < total:
+            holding.trimmed = True
+            self.counters["partial_exits"] += 1
+            self.counters["partial_exit_shares"] += shares
+            return
         if holding.round_index >= 0:
             row = self.rounds[holding.round_index]
             row.exit_date = day
             row.exit_price = price
             row.exit_reason = reason
             row.days_held = holding.days_held
-            row.gross_pnl = round(gross, 2)
-            row.cost = round(holding.buy_cost + sell_cost, 2)
-            row.net_pnl = round(net, 2)
+            row.gross_pnl = round(holding.realized_gross, 2)
+            row.cost = round(holding.realized_cost, 2)
+            row.net_pnl = round(holding.realized_gross - holding.realized_cost, 2)
             row.closed = True
         del self.holdings[holding.code]
+        # 仓位已经被止损/到期平掉，挂着的卖出单没有标的可卖：当场作废并记一笔，
+        # 而不是留到次日再按「无持仓」丢弃（那样归因会晚一天）
+        if self.pending_sells.pop(holding.code, None) is not None:
+            self.counters["sell_dropped_closed"] += 1
         self._exited_today.add(holding.code)
 
     # -- 成交 ---------------------------------------------------------------
@@ -421,15 +571,19 @@ class PortfolioLedger:
             holding_market_value=market_value,
         )
 
-    def position_view(self, code: str, day: date) -> PositionView:
-        """单标的持仓视图；当日买入的股数按 T+1 标为不可卖。"""
+    def position_view(self, code: str, day: date, *, factor: float = 1.0) -> PositionView:
+        """单标的持仓视图；当日买入的股数按 T+1 标为不可卖。
+
+        ``factor`` 是当日的 ``复权价/原始价``：成本是现金数（不复权），而守卫链拿到的
+        K 线是复权价，不换算就会把「两年 10% 股息」记成 10pp 的假浮盈。传 1.0 即老行为。
+        """
         holding = self.holdings.get(code)
         if holding is None:
             return PositionView()
         sellable = 0 if holding.entry_date >= day else holding.shares
         return PositionView(
             shares=holding.shares,
-            cost_basis=holding.cost_basis,
+            cost_basis=holding.cost_basis * factor,
             sellable_shares=sellable,
         )
 
@@ -479,6 +633,14 @@ class PortfolioLedger:
             "counters": dict(self.counters),
             "dividend_cash": round(self.dividend_cash, 2),
             "dividend_tax_rate": self.dividend_tax_rate,
+            #: 期末仍持有、但中途被减过仓的浮盈兑现部分：回合行还没闭合，单独列出来，
+            #: 否则「卖了半仓赚了钱」在统计里完全看不见
+            "open_position_realized_pnl": round(
+                sum(h.realized_pnl for h in self.holdings.values()), 2
+            ),
+            "open_positions_trimmed": sum(
+                1 for h in self.holdings.values() if h.sold_shares > 0
+            ),
             "curve": [
                 {
                     "day": row["day"].isoformat(),
@@ -491,9 +653,10 @@ class PortfolioLedger:
             "not_modelled": [
                 "做 T 分支与分级止损多档减仓（无成交模型）",
                 "部分成交、涨跌停无法成交；停牌日只冻结不判定",
-                "守卫链的卖出类建议不回写成交，出场只认结构止损/止盈/最长持有",
+                "卖出建议只在调用方显式 queue_sell 时回写（清仓全平、减仓卖一半），"
+                "且按次日开盘价成交，不顺延撤销",
                 "红利税按固定比例一次性扣除，不按持有期差别化；送股零股向下取整",
-                "价格用不复权序列，除权日的跳空不作技术面修正",
+                "账本按不复权价结算；技术面坐标由调用方决定（回放层默认双坐标，见 stats.coords）",
             ],
         }
 
