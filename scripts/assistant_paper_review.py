@@ -149,8 +149,14 @@ def build_report(
     events = store.load_dividend_events([code]).get(code, [])
     valuation = valuation_view(rows, events, day, last_close)
     from src.assistant.data.dividend import dividend_facts  # noqa: PLC0415
+    from src.assistant.data.fundamentals import fundamental_view_from_reports  # noqa: PLC0415
 
     facts = dividend_facts(events, day, last_close)
+    # 与真实回放同一条取数路径（backtest_replay.py 的 fundamental_view_from_reports）：
+    # 此前这里漏传 fundamental，导致引擎永远看到「财报数据缺失」，50 张卡的评分
+    # 与回放不一致——纸面回看必须反映引擎真实产出，不能自己少喂一路输入。
+    reports = store.load_fundamental_reports([code]).get(code, ())
+    fundamental = fundamental_view_from_reports(reports, day)
 
     view = StockView(
         code=code,
@@ -158,6 +164,7 @@ def build_report(
         bars=bars,
         position=PositionView(),
         valuation=valuation,
+        fundamental=fundamental,
     )
     calc_version = RuleFingerprint(param_hash=params.param_hash).calc_version()
     outcome = run_guard_chain(
@@ -247,8 +254,23 @@ def build_report(
                 ],
                 [
                     "基本面",
-                    "**缺失**",
-                    "FundamentalView 未接线（w_fundamental 恒 0，见实现笔记「没有做的部分」）",
+                    # 实读引擎真值，不再写死「未接线」：基本面已接入（w_fundamental=6，
+                    # FUN-2 降观察级），财报缺失时引擎按降级处理并出 notes。
+                    (
+                        "**缺失（降级）**"
+                        if any("财报数据缺失" in str(n) for n in score.get("notes") or [])
+                        else ok(score.get("fundamental_adj") is not None)
+                    ),
+                    (
+                        f"w_fundamental={float(params.get('w_fundamental')):g} · "
+                        f"引擎扣分 {float(score.get('fundamental_adj') or 0):+.2f}"
+                        + (
+                            "；财报数据缺失，引擎按降级处理（不改档位），"
+                            "审计意见接口不可得见 fundamentals.py"
+                            if any("财报数据缺失" in str(n) for n in score.get("notes") or [])
+                            else ""
+                        )
+                    ),
                 ],
             ],
         )
