@@ -161,7 +161,7 @@ def _svg_lines(
     title: str,
     ylabel: str = "",
     width: int = 940,
-    height: int = 350,
+    height: int = 290,
 ) -> str:
     pad_l, pad_r, pad_t, pad_b = 62, 18, 34, 48
     iw, ih = width - pad_l - pad_r, height - pad_t - pad_b
@@ -222,7 +222,7 @@ def _svg_lines(
     return "".join(parts)
 
 
-def _svg_drawdown(dates: Sequence[str], dd: Sequence[float], *, title: str, width: int = 940, height: int = 250) -> str:
+def _svg_drawdown(dates: Sequence[str], dd: Sequence[float], *, title: str, width: int = 940, height: int = 210) -> str:
     pad_l, pad_r, pad_t, pad_b = 62, 18, 30, 46
     iw, ih = width - pad_l - pad_r, height - pad_t - pad_b
     if not dd:
@@ -268,7 +268,7 @@ def _svg_bars(
     *,
     title: str,
     width: int = 940,
-    height: int = 300,
+    height: int = 250,
 ) -> str:
     if not items:
         return f'<div class="empty">{_e(title)}：无数据</div>'
@@ -599,8 +599,11 @@ def _exit_rules_section() -> str:
 <section id="exit-rules"><h2>出场规则说明（逐笔回合怎么读）</h2>
 <ol>
 <li><b>最长持有 60 个交易日</b>：来自 <code>src/assistant/backtest.py</code> 的
-    <code>RoundConfig.max_hold_days=60</code>，是回合模拟的兜底强平线——触发条件后 60 个交易日
-    还没碰到止盈/止损，就按当日收盘强制平仓并记 <code>max_hold</code>。
+    <code>RoundConfig.max_hold_days=60</code>。<span class="warn">它不是「到 60 天给一条卖出建议」——
+    账本 <code>settle()</code> 每天推进 <code>days_held</code>，达到 60 就**直接按当日收盘成交平仓**
+    （出场原因记 <code>max_hold</code>），不经过守卫链、不挂单、不产生建议。</span>
+    守卫链只决定买/卖建议与仓位，出场成交统一由账本规则驱动；守卫链里没有 max_hold 这条规则。
+    实测红利·主 28 笔、蓝筹·主 26 笔属于这类强平。
     它是回测参数而非需求 §5.5 的止损阈值，也不等于卡片历史保留 60 日（那是另一回事）。</li>
 <li><b>take_profit 不是固定百分比</b>：回放里 <code>take_profit_factor=1.0</code>、<code>stop_loss_factor=1.0</code>
     是**结构位距离的缩放系数**，不是「涨 X% 止盈 / 跌 Y% 止损」的阈值。出场价取自当日结论的关键价位：
@@ -656,44 +659,44 @@ def build_html(cases: Sequence[Mapping[str, Any]], *, generated: str) -> str:
     css = f"""
 :root {{ --ink:{INK}; --muted:{MUTED}; --line:{LINE}; --up:{UP}; --down:{DOWN}; --accent:{ACCENT}; }}
 * {{ box-sizing:border-box; }}
-body {{ margin:0; padding:0 0 60px; background:#f6f8fb; color:var(--ink);
+body {{ margin:0; padding:0 0 28px; background:#f6f8fb; color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  font-size:14px; line-height:1.6; }}
-.wrap {{ max-width:1120px; margin:0 auto; padding:0 24px; }}
-header {{ background:linear-gradient(135deg,#17324d,#1f5f99); color:#fff; padding:34px 0 28px; margin-bottom:26px; }}
-header h1 {{ margin:0 0 8px; font-size:27px; letter-spacing:.4px; }}
-header .meta {{ opacity:.86; font-size:13px; }}
-section {{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin:0 0 20px; }}
-h2 {{ font-size:20px; margin:0 0 14px; padding-bottom:9px; border-bottom:2px solid var(--accent); }}
-h3 {{ font-size:16px; margin:24px 0 10px; color:#274060; }}
-.note {{ color:var(--muted); font-size:13px; margin:0 0 14px; }}
-.warn {{ color:var(--up); font-size:13px; }}
-table {{ width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 14px; }}
-th,td {{ border-bottom:1px solid var(--line); padding:7px 9px; text-align:right; }}
+  font-size:12.5px; line-height:1.42; }}
+.wrap {{ max-width:1240px; margin:0 auto; padding:0 16px; }}
+header {{ background:linear-gradient(135deg,#17324d,#1f5f99); color:#fff; padding:18px 0 16px; margin-bottom:12px; }}
+header h1 {{ margin:0 0 4px; font-size:22px; letter-spacing:.4px; }}
+header .meta {{ opacity:.86; font-size:11.5px; }}
+section {{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 12px; }}
+h2 {{ font-size:17px; margin:0 0 9px; padding-bottom:5px; border-bottom:2px solid var(--accent); }}
+h3 {{ font-size:14px; margin:14px 0 6px; color:#274060; }}
+.note {{ color:var(--muted); font-size:11.5px; margin:0 0 8px; }}
+.warn {{ color:var(--up); font-size:11.5px; }}
+table {{ width:100%; border-collapse:collapse; font-size:11.5px; margin:5px 0 9px; }}
+th,td {{ border-bottom:1px solid var(--line); padding:3px 6px; text-align:right; }}
 th:first-child,td:first-child {{ text-align:left; }}
 th {{ background:#f1f5f9; color:#40536b; font-weight:600; white-space:nowrap; }}
 tbody tr:hover {{ background:#fafcff; }}
-code {{ background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:12px; }}
-.tag {{ background:#fff4d6; color:#8a5a00; border-radius:4px; padding:1px 6px; font-size:11px; white-space:nowrap; }}
-.cards {{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0 18px; }}
-.card {{ background:#f7f9fc; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }}
-.card .k {{ display:block; color:var(--muted); font-size:12px; }}
-.card .v {{ display:block; font-size:20px; font-weight:650; margin-top:3px; }}
-.grid2,.grid3 {{ display:grid; gap:14px; }}
+code {{ background:#eef2f7; padding:0 4px; border-radius:3px; font-size:11px; }}
+.tag {{ background:#fff4d6; color:#8a5a00; border-radius:3px; padding:0 4px; font-size:10px; white-space:nowrap; }}
+.cards {{ display:grid; grid-template-columns:repeat(8,1fr); gap:7px; margin:8px 0 12px; }}
+.card {{ background:#f7f9fc; border:1px solid var(--line); border-radius:6px; padding:7px 9px; }}
+.card .k {{ display:block; color:var(--muted); font-size:10.5px; white-space:nowrap; }}
+.card .v {{ display:block; font-size:16px; font-weight:650; margin-top:2px; }}
+.grid2,.grid3 {{ display:grid; gap:9px; }}
 .grid2 {{ grid-template-columns:1fr 1fr; }}
 .grid3 {{ grid-template-columns:repeat(3,1fr); }}
-.grid3 table {{ font-size:12px; }}
+.grid3 table {{ font-size:11px; }}
 .chart {{ width:100%; height:auto; display:block; }}
-.ct {{ font-size:13px; font-weight:600; fill:#274060; }}
-.ax {{ font-size:10.5px; fill:#8090a0; }}
-.lg {{ font-size:11px; fill:#5c6b7a; }}
-.empty {{ padding:20px; background:#f8fafc; color:var(--muted); border-radius:6px; }}
-details {{ margin-top:10px; }}
-summary {{ cursor:pointer; color:var(--accent); font-size:13px; padding:6px 0; }}
-ul {{ padding-left:22px; }}
-li {{ margin-bottom:9px; }}
-.kv td:first-child {{ width:38%; }}
-@media(max-width:860px) {{ .cards,.grid2,.grid3 {{ grid-template-columns:1fr; }} }}
+.ct {{ font-size:12px; font-weight:600; fill:#274060; }}
+.ax {{ font-size:10px; fill:#8090a0; }}
+.lg {{ font-size:10px; fill:#5c6b7a; }}
+.empty {{ padding:10px; background:#f8fafc; color:var(--muted); border-radius:5px; }}
+details {{ margin-top:6px; }}
+summary {{ cursor:pointer; color:var(--accent); font-size:11.5px; padding:3px 0; }}
+ul,ol {{ padding-left:18px; margin:6px 0; }}
+li {{ margin-bottom:4px; }}
+.kv td:first-child {{ width:32%; }}
+@media(max-width:1000px) {{ .cards {{ grid-template-columns:repeat(4,1fr); }} .grid2,.grid3 {{ grid-template-columns:1fr; }} }}
 """
     body = [
         "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>",
