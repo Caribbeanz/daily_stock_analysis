@@ -73,6 +73,14 @@ def _num(value: Any, digits: int = 2) -> str:
     return f"{float(value):.{digits}f}"
 
 
+def _price(value: Any) -> str:
+    """成交价必须保留小数。曾误用 ``:,.0f`` 把 6.09/5.77 都显示成 6，
+    看起来像「同价买入却大亏」，是报告显示错误，不是回测错误。"""
+    if value is None:
+        return "—"
+    return f"{float(value):,.2f}"
+
+
 def _load(path: Path) -> dict[str, Any]:
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
@@ -381,9 +389,9 @@ def _runtime_section(case: Mapping[str, Any]) -> str:
         ("卖出建议回写", _e(stats.get("sell_writeback")) + ("（减仓只一次）" if stats.get("sell_trim_once") else "")),
         ("红利率 / 股息税", f"{_num(stats.get('dividend_tax_rate'), 2)}"),
         ("入场门禁", _e((stats.get("entry_gate") or {}).get("gate"))),
-        ("出场系数", "止盈 " + _num((stats.get("exit_factors") or {}).get("take_profit_factor"))
-         + " / 止损 " + _num((stats.get("exit_factors") or {}).get("stop_loss_factor"))
-         + " / 最长 " + str((stats.get("exit_factors") or {}).get("max_hold_days")) + " 日"),
+        ("出场规则系数", "止盈 " + _num((stats.get("exit_factors") or {}).get("take_profit_factor"))
+         + " ×（阻力−入场）/ 止损 " + _num((stats.get("exit_factors") or {}).get("stop_loss_factor"))
+         + " ×（入场−支撑）/ 最长 " + str((stats.get("exit_factors") or {}).get("max_hold_days")) + " 个交易日"),
         ("回放交易日", str(stats.get("trading_days_replayed"))),
         ("版本", _e(stats.get("calc_version"))),
         ("阶段切换判据", _num((health.get("stage_core_transition_per_year") or {}).get("median")) + " 次/年"
@@ -485,7 +493,7 @@ def _case_section(case: Mapping[str, Any], idx: int) -> str:
     round_rows = [
         [
             r.get("code"), r.get("entry_date"), r.get("exit_date"), r.get("exit_reason"),
-            str(r.get("days_held")), _money(r.get("entry_price"), False), _money(r.get("exit_price"), False),
+            str(r.get("days_held")), _price(r.get("entry_price")), _price(r.get("exit_price")),
             _money(r.get("net_pnl")),
         ]
         for r in rounds
@@ -585,6 +593,41 @@ def _cross_section(cases: Sequence[Mapping[str, Any]]) -> str:
     )
 
 
+def _exit_rules_section() -> str:
+    """把逐笔回合里最容易误读的出场规则写清楚（用户 2026-12-01 六问）。"""
+    return """
+<section id="exit-rules"><h2>出场规则说明（逐笔回合怎么读）</h2>
+<ol>
+<li><b>最长持有 60 个交易日</b>：来自 <code>src/assistant/backtest.py</code> 的
+    <code>RoundConfig.max_hold_days=60</code>，是回合模拟的兜底强平线——触发条件后 60 个交易日
+    还没碰到止盈/止损，就按当日收盘强制平仓并记 <code>max_hold</code>。
+    它是回测参数而非需求 §5.5 的止损阈值，也不等于卡片历史保留 60 日（那是另一回事）。</li>
+<li><b>take_profit 不是固定百分比</b>：回放里 <code>take_profit_factor=1.0</code>、<code>stop_loss_factor=1.0</code>
+    是**结构位距离的缩放系数**，不是「涨 X% 止盈 / 跌 Y% 止损」的阈值。出场价取自当日结论的关键价位：
+    <b>最近支撑（低于入场价）作止损、最近阻力（高于入场价）作止盈</b>（需求 §5.3 结构破坏口径）；
+    系数为 2.0 时才是「入场价 + 2 ×（阻力−入场价）」。没有支撑/阻力时出场价为 <code>None</code>，
+    不凭空造一个百分比。</li>
+<li><b>止损时买卖价不一样，亏损来自价差 × 股数</b>：逐笔回合的入场/出场价是成交价，
+    例如 <code>601077</code> 是 <b>6.01 入 → 5.80 出</b>，价差 −0.21 × 700 股 ≈ −1,470，加双边成本后
+    净亏约 −1,898。<span class="warn">旧版报告把价格用整数格式显示成「6→6」，看起来像同价成交却大亏，
+    那是**报告显示错误**，不是回测错误；现改为两位小数。</span></li>
+<li><b>止损条件</b>：<code>portfolio_ledger._exit_price</code>——当日最低价 <code>bar.low ≤ stop_loss</code>
+    即触发，成交价取 min(开盘价, 止损价)：跳空低开时按开盘成交、盘中触及按止损价成交。
+    优先级为「止损 → 止盈 → 最长持有」，止损先判；有效跌破按需求 §5.5 的 L1/L2 分级止损失真，
+    回测里简化为整笔平仓（做 T 与分级减仓未建模）。</li>
+<li><b>为什么价格有小数</b>：技术面用含分红前复权序列，计划价位又是结构位（均线/箱体/前高前低算出来的），
+    本来就不是整数；挂单时按当日 <code>adj/raw</code> 因子换算到现金坐标，因此逐笔保留两位小数。</li>
+<li><b>卖出建议回写（D-44）是什么</b>：守卫链每天会给「减仓 / 清仓」建议，但原版账本只生成建议、
+    <b>不回写成交</b>（出场只认止损/止盈/到期）。D-44 给它加了 <code>queue_sell</code> /
+    <code>execute_sells</code>：T 日收盘后的建议最早 T+1 开盘成交，清仓全平、减仓卖一半（取整手）、
+    T+1 硬约束、停牌顺延。实测收益方向不一致（双坐标下年化差 +4.68pp、t=2.42，但单坐标仅 t=1.06），
+    <b>结论对坐标选择敏感，未采纳为默认</b>，开关 <code>sell_writeback</code> 保持 <code>off</code>，
+    只留作对照。</li>
+</ol>
+</section>
+"""
+
+
 def _caveats() -> str:
     return """
 <section id="caveats"><h2>口径、局限与已否结论</h2>
@@ -668,6 +711,7 @@ li {{ margin-bottom:9px; }}
         "</section>",
         _params_section(),
         _runtime_section(cases[0]),
+        _exit_rules_section(),
         _health_section(cases),
     ]
     for i, case in enumerate(cases, start=3):
