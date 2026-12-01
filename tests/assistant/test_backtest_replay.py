@@ -381,7 +381,7 @@ class TestRounds:
         assert health["rewrite_attribution"]["other_rules_share"] == 1.0
         assert health["checks"]["flip_rate"] is False
         assert health["checks"]["rewrite_conflict"] is False
-        assert health["checks"]["max_watch_days"] is None, "回放不跟踪持仓，连续观望不适用"
+        assert "max_watch_days" not in health["checks"], "连续观望 D-46 起不再是硬判据"
         assert health["max_watch_days"]["applicable"] is False
 
     def test_stage_switch_check_ignores_s5_round_trips(self) -> None:
@@ -944,3 +944,77 @@ class TestTotalReturnMode:
     def test_rejects_unknown_adjust(self) -> None:
         with pytest.raises(ValueError, match="adjust"):
             ReplayConfig(adjust="qfq")
+
+
+class TestMaxWatchDaysDiagnostic:
+    """D-46（2026-12-01 裁决）：连续观望降为诊断读数，塌缩仍由 §5.4 三道校验抓。"""
+
+    def _health(self, *, watch_days: int = 300, position_tracking: bool = True):
+        days = [DAY0 + timedelta(days=i) for i in range(watch_days + 4)]
+        # 一只标的全程观望 → 连续观望 = 整个区间，远超 20 日线
+        advice = {"600000": [(d, Action.WATCH.value) for d in days[:watch_days]]}
+        stages = {"600000": [(d, Stage.S5.value) for d in days[:watch_days]]}
+        from collections import Counter
+
+        return _health_metrics(
+            advice,
+            stages,
+            Counter(),
+            0,
+            days,
+            flip_cap=0.25,
+            stage_cap=8,
+            watch_cap=20,
+            position_tracking=position_tracking,
+        )
+
+    def test_long_watch_no_longer_blocks_all_passed(self) -> None:
+        """同样的全观望输入：旧口径被 max_watch_days 判死，新口径由其余判据决定。"""
+        health = self._health(watch_days=300)
+        assert health["max_watch_days"]["max"] == 300
+        assert health["max_watch_days"]["cap"] == 20
+        assert health["max_watch_days"]["basis"] == "diagnostic"
+        # 关键：超线不再进入 checks —— 不再因为「等得久」本身被判死
+        assert "max_watch_days" not in health["checks"]
+        # 全观望 + 零买入这一种真塌缩仍由 action_distribution 拦住（见下一个测试），
+        # 所以这里不要求 all_passed is True，只要求失败原因不是连续观望。
+        assert health["checks"]["action_distribution"] is False
+        assert health["all_passed"] is False
+
+    def test_diagnostic_field_is_not_silently_dropped(self) -> None:
+        health = self._health(watch_days=460)
+        field = health["max_watch_days"]
+        assert field["max"] == 460
+        assert field["applicable"] is True
+        assert "不参与通过判定" in field["note"]
+        assert "§5.4 三道" in field["note"]
+
+    def test_real_stall_is_still_caught_by_flip_rate(self) -> None:
+        # 真塌缩：advice 在同一档卡死且反复翻转 → flip_rate 超线，仍应判不过
+        days = [DAY0 + timedelta(days=i) for i in range(244)]
+        advice = {
+            "600000": [
+                (d, Action.HOLD.value if i % 2 == 0 else Action.WATCH.value)
+                for i, d in enumerate(days)
+            ]
+        }
+        stages = {"600000": [(d, Stage.S1.value) for d in days]}
+        from collections import Counter
+
+        health = _health_metrics(
+            advice, stages, Counter(), 0, days,
+            flip_cap=0.25, stage_cap=8, position_tracking=True,
+        )
+        assert health["checks"]["flip_rate"] is False
+        assert health["all_passed"] is False, "真塌缩必须仍被硬判据拦住"
+
+    def test_real_stall_is_still_caught_by_action_distribution(self) -> None:
+        # 全程观望 + 零买入侧 → action_distribution 判不过（§5.4 第①条的直接实现）
+        health = self._health(watch_days=300)
+        assert health["checks"]["action_distribution"] is False
+        assert health["all_passed"] is False
+
+    def test_fixed_position_view_still_marks_not_applicable(self) -> None:
+        health = self._health(watch_days=300, position_tracking=False)
+        assert health["max_watch_days"]["applicable"] is False
+        assert "max_watch_days" not in health["checks"]

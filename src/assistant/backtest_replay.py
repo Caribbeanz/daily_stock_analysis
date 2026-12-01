@@ -899,12 +899,20 @@ def _health_metrics(
     #
     # 改写归因同理（D-43）：需求 §9.4.2 原判据「单一规则 ≤30%」与同格的「S3/S5 应占
     # 绝大多数」互斥，实测 S5 一家 93–100%，该判据恒假。改为只看绝对规则之外的改写占比。
+    # 连续观望（D-46，2026-12-01 用户裁决）：从硬判据降为诊断读数。
+    # 需求 §9.4.2 那一行原文是「≤20 个交易日｜超线 → 检查是否被 S5 或阶段门长期压死」——
+    # 后半句是**触发排查**的诊断动作，不是「策略必须每 20 天有动作」。实测中位 214–460 日、
+    # 6/6 越线，460 等于整个区间；这不是「稍微超线」，而是这条为高换手策略定的线与
+    # 「中长期分红股、等结构买点」的形态根本不匹配。为过线只能把策略改成频繁交易，
+    # 那才是真的伤害被测量的对象。
+    # **塌缩仍有硬判据在抓**：§5.4 三道反向校验——① 连续 3 日观望已在 action_distribution
+    # （观望/持有占比 ≤85% 且 buy_side>0）；② 翻转率 ≤25% 在 flip_rate；③ 阶段切换
+    # ≤8 次/年在 stage_switch（方向性转换口径）。实测翻转率仅 2.4%–10.1% 全过，说明
+    # 阶段切换并没有传导成 advice 卡死。这里只降级一项，其余四项硬判据全部保留。
     checks = {
         "action_distribution": bool(total and hold_watch <= 0.85 and buy_side > 0),
         "flip_rate": flip_median is None or flip_median <= flip_cap,
         "stage_switch": core_median is None or core_median <= stage_cap,
-        "max_watch_days": (watch_max <= watch_cap if (position_tracking and watch_max is not None)
-                           else None),
         "rewrite_conflict": (
             rewrite["other_rules_share"] <= rewrite_cap if gate_total else None
         ),
@@ -952,6 +960,11 @@ def _health_metrics(
             "median": round(statistics.median(streaks), 1) if streaks else None,
             "cap": watch_cap,
             "applicable": position_tracking,
+            "basis": "diagnostic",
+            "note": "诊断读数，不参与通过判定（D-46）：需求 §9.4.2 原文是「超线 → 检查是否"
+                    "被 S5 或阶段门长期压死」的排查动作。实测中位 214–460 日 vs 20 日线差一个"
+                    "数量级，为高换手策略定的线与中长期等买点形态不匹配。塌缩仍由 §5.4 三道"
+                    "反向校验（action_distribution / flip_rate / stage_switch）硬判据抓。",
             "reason": None if position_tracking else "回放不跟踪持仓，连续观望必然等于区间长度",
         },
         "rewrite_attribution": rewrite,

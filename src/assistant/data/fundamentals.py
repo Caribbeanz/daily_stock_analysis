@@ -15,8 +15,14 @@
   缺一期还说「连续 3 期下滑」是编的。
 - **经营现金流恶化** = 最新一期每股经营现金流为负**且**同比下降（见 ``_cashflow_worsening``）：
   只看「为负」会把季节性负现金流误判成恶化。
-- **审计意见**暂不判定：非标意见在公告/审计报告里，本次没接（M16 未实测），字段恒 False，
-  由 ``available`` 与 FUN-3 如实体现「没接」而不是「没问题」。
+- **审计意见**取不到，字段恒 False，**不是「核查后没问题」**：2026-12-01 实测——akshare
+  （m-preflight 环境 1.19.5）无任何审计意见函数；东财财报接口 `RPT_F10_FINANCE_MAINFINADATA`
+  返回 200 但 100+ 字段里没有审计相关键；F10 审计意见页是空壳静态 HTML；另试 9 个
+  `RPT_*AUDIT*` 报表名全部「报表配置不存在」。按纪律取不到就如实降级、不编造。
+  需求 §5.10.2 的 FUN-1 原文是「亏损、大幅下滑、审计意见异常**等**」，审计意见只是举例，
+  亏损与大幅下滑两条仍完整生效，FUN-1 并未因此半残。
+- **ROE 下滑**除同比为负外还要求降幅 ≥20%（全库 p25，等价最差四分之一）：银行长期缓降
+  （601009 连续 15 期、ROE 仍 10%+）不该被记成渐进恶化；营收/利润不加这道门槛。
 """
 
 from __future__ import annotations
@@ -137,8 +143,17 @@ def _prev_period(day: date) -> date | None:
     return None
 
 
-def _declining_periods(ordered: Sequence[FundamentalReport], field: str) -> int:
-    """从最新一期往前数「同比为负」的连续期数；报告期断档即停。"""
+def _declining_periods(
+    ordered: Sequence[FundamentalReport], field: str, *, min_drop: float = 0.0
+) -> int:
+    """从最新一期往前数「同比为负」的连续期数；报告期断档即停。
+
+    ``min_drop`` 是「同比降幅门槛」（传正数，如 20.0 表示同比 ≤ −20% 才算下滑）：
+    默认 0 保持营收/利润的原口径；ROE 传 20.0 是因为 ROE 同比微降在银行这类长期缓降
+    行业里会连年触发（601009 实测 15 期，但同期 ROE 仍有 10%+，不是恶化）。门槛取
+    2023–2026 全库 ROE 同比的 p25（−19.11%）取整到 20%，等价于「连续处于最差四分之一」
+    才计为下滑；真暴跌（同比 ≤ −20%，占样本 24.1%）照常计入。
+    """
     count = 0
     expect: date | None = None
     for report in ordered:
@@ -147,7 +162,7 @@ def _declining_periods(ordered: Sequence[FundamentalReport], field: str) -> int:
             break
         if expect is not None and report.report_date != expect:
             break
-        if value >= 0:
+        if value > -min_drop:
             break
         count += 1
         expect = _prev_period(report.report_date)
@@ -191,10 +206,12 @@ def fundamental_view_from_reports(
         loss_making=latest.net_profit is not None and latest.net_profit < 0,
         revenue_declining_periods=_declining_periods(ordered, "revenue_yoy"),
         profit_declining_periods=_declining_periods(ordered, "profit_yoy"),
-        roe_declining_periods=_declining_periods(ordered, "roe_yoy"),
+        # ROE 单独加降幅门槛：银行长期缓降（601009 连续 15 期同比 −3.7%~−7.1%、ROE 仍 10%+）
+        # 不该记成「渐进恶化」；营收/利润保持原口径（同比为负即计一期）
+        roe_declining_periods=_declining_periods(ordered, "roe_yoy", min_drop=20.0),
         cashflow_worsening=_cashflow_worsening(latest),
-        # 审计意见未接入（见模块说明）：一律 False，由 available 体现「有没有财报」，
-        # 不假装「已核查且没问题」
+        # 审计意见接口实测不可得（见模块说明 2026-12-01）：一律 False，
+        # 由 available 体现「有没有财报」，不假装「已核查且没问题」
         audit_opinion_abnormal=False,
         report_period=latest.period_label or latest.report_date.isoformat(),
     )
