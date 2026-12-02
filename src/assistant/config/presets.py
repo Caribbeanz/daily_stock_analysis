@@ -10,6 +10,12 @@
 
 数值均为**初值**，最终以纸面回看（§9.2）与回测（§9.4）回写；标 ``provisional=True`` 的项
 尚无回看结论，实现须允许其变化但不得视为已定口径。
+
+R29 / D-47（2026-12-02）**24 项初值已逐项裁决**：19 项翻 ``provisional=False``（强 8 / 中 8 /
+弱 3），5 项风险参数因 D-6 / D-28 明示「触发太少，调它等于拿噪声当证据」保持 ``True``。
+**数值零改动**，``param_hash`` 只取数值，故 ``calc_version`` / 全部回测基线不变。
+逐项依据、强度与变更触发条件见 ``deliverables/param-finalization-20261202/`` 与实现说明 D-47；
+此处只落结论，不把「保留初值」包装成「已验证最优」。
 """
 
 from __future__ import annotations
@@ -163,14 +169,14 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "stage_theta": ParamSpec(
         key="stage_theta", group=_S, label="斜率阈值 θ", kind="float",
         standard=0.003, minimum=0.001, maximum=0.01,
-        provisional=True,
+        provisional=False,
         description="|slope|≤θ 视为走平；日均相对斜率",
     ),
     "stage_epsilon": ParamSpec(
         key="stage_epsilon", group=_S, label="均线缓冲 ε", kind="ratio",
         standard=0.005, loose=0.005, strict=0.008,
         minimum=0.002, maximum=0.02,
-        strictness="higher", provisional=True,
+        strictness="higher", provisional=False,
         description="站上/跌破 MA20 的缓冲；严格档更宽=更少误判为趋势",
     ),
     "box_lookback": ParamSpec(
@@ -192,7 +198,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         key="box_touch_min", group=_S, label="上下沿最少触碰次数", kind="int",
         standard=2, loose=2, strict=3,
         minimum=2, maximum=5,
-        strictness="higher", provisional=True,
+        strictness="higher", provisional=False,
         description="需求 §5.14.2「上下沿各触碰 ≥2 次」",
     ),
     "stage_debounce_days": ParamSpec(
@@ -207,7 +213,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         standard=3, loose=2, strict=4,
         minimum=1, maximum=8,
         strictness="higher",
-        provisional=True,
+        provisional=False,
         description="S5 是「不满足 S1–S4」的兜底结论，比趋势更易被一日噪音满足，进入需更长确认；"
                     "反向（S5→趋势）仍用 stage_debounce_days",
     ),
@@ -216,7 +222,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         standard=5, loose=3, strict=8,
         minimum=1, maximum=20,
         strictness="higher",
-        provisional=True,
+        provisional=False,
         description="切到新阶段后至少待满 N 个交易日才允许再切（S0 除外）；期间待确认计数照常累积",
     ),
     "stage_pullback_eps": ParamSpec(
@@ -224,7 +230,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         standard=0.03, loose=0.05, strict=0.02,
         minimum=0.0, maximum=0.10,
         strictness="lower",
-        provisional=True,
+        provisional=False,
         description="斜率仍向上且均线多头时，回踩 MA 未超此幅度仍算 S1（不算 S5 无结构）；0=关闭",
     ),
     "min_valid_bars": ParamSpec(
@@ -235,7 +241,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "box_touch_tol": ParamSpec(
         key="box_touch_tol", group=_S, label="箱体触碰容差", kind="ratio",
         standard=0.02, minimum=0.005, maximum=0.05,
-        provisional=True,
+        provisional=False,
         description="判定「触碰边界」的相对容差",
     ),
     # ===== 动作门槛 =====
@@ -243,7 +249,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         key="advice_margin", group=_A, label="档位切换缓冲", kind="ratio",
         standard=0.10, loose=0.05, strict=0.15,
         minimum=0.02, maximum=0.25,
-        strictness="higher", provisional=True,
+        strictness="higher", provisional=False,
         description="分数差未超缓冲则维持原档（需求 §5.4 S5）",
     ),
     "probe_enabled": ParamSpec(
@@ -256,20 +262,20 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         key="probe_ratio", group=_A, label="试探仓额度比例", kind="ratio",
         standard=1 / 3, loose=1 / 3, strict=1 / 3,
         minimum=0.25, maximum=0.5,
-        provisional=True,
+        provisional=False,
         description="≤ 该标的计划仓位的 1/3（需求 §5.14.3.1）",
     ),
     "volume_confirm_multiple": ParamSpec(
         key="volume_confirm_multiple", group=_A, label="右侧确认放量倍数", kind="float",
         standard=1.5, loose=1.2, strict=1.8,
         minimum=1.0, maximum=3.0,
-        strictness="higher", provisional=True,
+        strictness="higher", provisional=False,
         description="站上箱体上沿时的量能确认倍数",
     ),
     "probe_shrink_ratio": ParamSpec(
         key="probe_shrink_ratio", group=_A, label="试探仓缩量比", kind="ratio",
         standard=0.8, minimum=0.3, maximum=1.0,
-        provisional=True,
+        provisional=False,
         description="近 3 日均量 ≤ 20 日均量 × 该值（需求 §5.14.3.1 ③）",
     ),
     # ===== 维度权重（需求 §5.1 R1：技术面主导，其余低权重）=====
@@ -278,7 +284,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "w_market": ParamSpec(
         key="w_market", group=_W, label="大盘/板块权重", kind="float",
         standard=8.0, minimum=0.0, maximum=20.0,
-        provisional=True,
+        provisional=False,
         description="行情结构数据的加减分上限（分），非消息面情绪（R4/R5）",
     ),
     # 板块三档 → 评分：需求 §4.4 P0-4 要求「可配置分值映射表」，不直接用涨跌幅或单日 rs_t。
@@ -286,19 +292,19 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "sector_adj_up": ParamSpec(
         key="sector_adj_up", group=_W, label="板块偏强加分", kind="float",
         standard=2.0, minimum=0.0, maximum=6.0,
-        provisional=True,
+        provisional=False,
         description="sector_strength=偏强 时的评分加分（分）；中性固定 0",
     ),
     "sector_adj_down": ParamSpec(
         key="sector_adj_down", group=_W, label="板块偏弱扣分", kind="float",
         standard=2.0, minimum=0.0, maximum=6.0,
-        provisional=True,
+        provisional=False,
         description="sector_strength=偏弱 时的评分扣分（分，按负值计入）",
     ),
     "w_fundamental": ParamSpec(
         key="w_fundamental", group=_W, label="基本面权重", kind="float",
         standard=6.0, minimum=0.0, maximum=20.0,
-        provisional=True,
+        provisional=False,
         description="财报事实的加减分上限（分），不做情绪打分（NG-4）",
     ),
     # 分红 4.0 → 0.0（2026-11-27 定）：分红与股息率**退出评分**，只保留事实与风险。
@@ -314,13 +320,13 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "w_dividend": ParamSpec(
         key="w_dividend", group=_W, label="分红权重", kind="float",
         standard=0.0, minimum=0.0, maximum=20.0,
-        provisional=True,
+        provisional=False,
         description="股息率与连续性的加减分上限（分）：默认 0＝只作事实与风险、不进评分",
     ),
     "w_valuation": ParamSpec(
         key="w_valuation", group=_W, label="估值权重", kind="float",
         standard=4.0, minimum=0.0, maximum=20.0,
-        provisional=True,
+        provisional=False,
         description="PE/PB 分位加减分上限（分），与价格位置分离",
     ),
     # ===== 风险 =====
@@ -328,38 +334,38 @@ PARAM_SPECS: dict[str, ParamSpec] = {
         key="risk_warn_consec_days", group=_R, label="连续 N 日触发天数", kind="int",
         standard=3, loose=4, strict=2,
         minimum=2, maximum=10,
-        strictness="lower", provisional=True,
+        strictness="lower", provisional=False,
         description="宽松档更难过门槛（不易升级）；严格档更易触发",
     ),
     "risk_severe_drop_pct": ParamSpec(
         key="risk_severe_drop_pct", group=_R, label="严重级跌幅阈值", kind="ratio",
         standard=0.12, minimum=0.05, maximum=0.20,
         provisional=True,
-        description="TEC/L2 相关跌幅阈值，待回看",
+        description="TEC/L2 相关跌幅阈值，待回看；R29 保持 provisional：D-6/D-28 判定触发太少，调它等于拿噪声当证据",
     ),
     "risk_pctile_low": ParamSpec(
         key="risk_pctile_low", group=_R, label="估值分位低界", kind="ratio",
         standard=0.2, minimum=0.1, maximum=0.3,
         provisional=True,
-        description="SEC-2 价值陷阱判定用",
+        description="SEC-2 价值陷阱判定用；R29 保持 provisional：D-6 判定触发太少，等 §9.2 人工逐字段复核",
     ),
     "risk_pctile_high": ParamSpec(
         key="risk_pctile_high", group=_R, label="估值分位高界", kind="ratio",
         standard=0.8, minimum=0.7, maximum=0.9,
         provisional=True,
-        description="DIV-3 估值与价格双高判定用",
+        description="DIV-3 估值与价格双高判定用；R29 保持 provisional：D-6 判定触发太少，等 §9.2 人工逐字段复核",
     ),
     "stop_l1_ratio": ParamSpec(
         key="stop_l1_ratio", group=_R, label="L1 减仓比例", kind="ratio",
         standard=0.35, minimum=0.20, maximum=0.50,
         provisional=True,
-        description="跌破趋势失效位先减一部分（需求 §5.5）",
+        description="跌破趋势失效位先减一部分（需求 §5.5）；R29 保持 provisional：D-28 未决项 2 点名，触发样本不足",
     ),
     "stop_l2_pct": ParamSpec(
         key="stop_l2_pct", group=_R, label="L2 再清仓跌幅", kind="ratio",
         standard=0.08, minimum=0.03, maximum=0.15,
         provisional=True,
-        description="L1 后继续下跌达该幅度触发 L2（需求 §5.5）",
+        description="L1 后继续下跌达该幅度触发 L2（需求 §5.5）；R29 保持 provisional：D-28 未决项 2 点名，触发样本不足",
     ),
     # ===== 仓位（硬上限，改须二次确认）=====
     "single_cap": ParamSpec(
@@ -425,7 +431,7 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "plan_buffer_pct": ParamSpec(
         key="plan_buffer_pct", group=_PL, label="突破容差", kind="ratio",
         standard=0.005, minimum=0.001, maximum=0.03,
-        provisional=True,
+        provisional=False,
         description="突破位 = 压力位 ×(1+buffer)（需求 §5.11.3）",
     ),
     # ===== 展示与推送 =====

@@ -336,13 +336,16 @@ def _table(headers: Sequence[str], rows: Iterable[Sequence[Any]], *, cls: str = 
 
 
 def _params_section() -> str:
-    """参数表取自注册表 standard 档；标注 provisional，不冒充「已定稿」。"""
+    """参数表取自注册表 standard 档；R29 后只把证据不足的项标为初值。"""
+    from src.assistant.config.overrides import ParamSet
     from src.assistant.config.presets import PARAM_SPECS, Preset
 
     groups: dict[str, list[tuple[str, Any, bool, str]]] = {}
     for key, spec in PARAM_SPECS.items():
         value = spec.value_for(Preset.STANDARD)
         groups.setdefault(spec.group, []).append((key, value, spec.provisional, spec.description))
+    pending = [key for key, spec in PARAM_SPECS.items() if spec.provisional]
+    param_hash = ParamSet.build(Preset.STANDARD).param_hash[:10]
     group_names = {
         "stage": "阶段判定", "action": "动作门槛", "weight": "评分权重", "risk": "风险规则",
         "position": "仓位规则", "plan": "条件计划", "display": "展示与推送",
@@ -351,28 +354,38 @@ def _params_section() -> str:
     parts = [
         '<section id="params"><h2>一、策略参数</h2>',
         '<p class="note">取自参数注册表 <code>standard</code> 档（共 '
-        f"{len(PARAM_SPECS)} 项)，带 <span class='tag'>初值</span> 的项标记为 "
-        "<code>provisional=True</code>，即尚未经纸面回看/回测回写定稿。实际回放口径见下表，"
-        "二者不一致时以回放口径为准。</p>",
+        f"{len(PARAM_SPECS)} 项）。R29 / D-47（2026-12-02）已对原 24 项 "
+        "<code>provisional</code> 初值逐项裁决：<strong>19 项定稿、"
+        f"{len(pending)} 项保持初值</strong>；<strong>数值零改动</strong>，"
+        f"<code>param_hash</code> 仍为 <code>{param_hash}…</code>，"
+        "全部回测基线继续有效。仍标 <span class='tag'>初值</span> 的 "
+        f"{len(pending)} 项是 "
+        + "、".join(f"<code>{_e(key)}</code>" for key in pending)
+        + "：D-6 / D-28 判定其触发次数太少，调它们等于拿噪声当证据，"
+        "等 §9.2 人工逐字段复核后再定，不冒充已定稿。逐项依据与强度见 "
+        "<code>deliverables/param-finalization-20261202/</code>。"
+        "实际回放口径见下表，二者不一致时以回放口径为准。</p>",
     ]
-    rows = []
+    # 参数表自带 <code>/<span> 标签，不能走会再转义一次的 _table()，否则
+    # <code>key</code> 会显示成字面文本、说明里的「<」会变成 &amp;lt;（旧版双重转义）。
+    # 这里就地拼一次，每个字段只转义一次，标签原样保留。
+    rows: list[str] = []
     for group, items in groups.items():
         for key, value, provisional, desc in items:
+            status = '<span class="tag">初值</span>' if provisional else "已定"
             rows.append(
-                (
-                    group_names.get(group, group),
-                    f"<code>{_e(key)}</code>",
-                    _e(value),
-                    '<span class="tag">初值</span>' if provisional else "已定",
-                    _e(desc)[:110],
-                )
+                "<tr>"
+                f"<td>{_e(group_names.get(group, group))}</td>"
+                f"<td><code>{_e(key)}</code></td>"
+                f"<td>{_e(value)}</td>"
+                f"<td>{status}</td>"
+                f"<td>{_e(desc[:110])}</td>"
+                "</tr>"
             )
     parts.append(
-        _table(
-            ["分组", "参数", "标准档取值", "状态", "说明"],
-            rows,
-            cls="param-table",
-        )
+        '<table class="param-table"><thead><tr>'
+        + "".join(f"<th>{_e(h)}</th>" for h in ("分组", "参数", "标准档取值", "状态", "说明"))
+        + "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
     )
     parts.append("</section>")
     return "".join(parts)
