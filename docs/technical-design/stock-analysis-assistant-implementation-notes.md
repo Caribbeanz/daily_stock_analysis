@@ -1795,7 +1795,13 @@ python scripts/assistant_threshold_review.py --codes 002202 601818 601919 601169
    初版 50 张卡全部误报「基本面未接线、w_fundamental 恒 0」；补 `fundamental_view_from_reports`
    同路径取数 + 状态栏从引擎真值推导，50 张卡全部重跑，现 50/50 显示「有」。
    **未完成**：人工逐字段验收（8 项清单需肉眼打勾）与阈值回写，报告不声称已通过。
-   见 `deliverables/paper-review-batch-20261202/`。
+   见 `deliverables/paper-review-batch-20261202/`。**2026-12-03 补**：已出勾选表
+   `deliverables/paper-acceptance-20261203/§9.2人工验收表.md`（由 `scripts/assistant_paper_acceptance.py`
+   从 50 张卡解析生成，表 A 7 卡 × 8 项、表 B 50 卡 × 3 项、问题登记表），并登记 5 个结构性问题：
+   P-1 轻档目标占比取 10.0% 与「轻 <10%」端点冲突；P-2 位置标签只有二元、FR-2.5 四类无法验；
+   P-3 卡片无持仓输入（`PositionView()` 空）→ 全批零减仓零清仓、出场侧模板验不到；
+   P-4 同为观望计划条数不一致；P-5「严重」样本全集中在一只。**表还没打勾，故该项「人工验收」仍未完成**；
+   价位预检（收盘 ∈ support～resistance）50/50 通过，只是机器侧自检，不代替人看盘。
 5. **板块层收尾**：板块 2×2 阈值（20 日线/5 日斜率/0.5% 缓冲带）进参数注册表；
    `SECTOR_ALIASES` 目前只有实测对不上的三条，今后每加一条都要有「同一行业」的人工依据，
    不许改成相似度匹配（D-33）
