@@ -12,10 +12,13 @@
 尚无回看结论，实现须允许其变化但不得视为已定口径。
 
 R29 / D-47（2026-12-02）**24 项初值已逐项裁决**：19 项翻 ``provisional=False``（强 8 / 中 8 /
-弱 3），5 项风险参数因 D-6 / D-28 明示「触发太少，调它等于拿噪声当证据」保持 ``True``。
+弱 3），5 项风险参数因 D-6 / D-28 明示「触发太少，调它等于拿噪声当证据」先保持 ``True``。
+2026-12-03 用户复核后**按建议把这 5 项一并锁定**（接受「未经回看」的风险），当前 50 项全部
+``provisional=False``。**锁定 ≠ 验证通过**：这 5 项仍无回看证据，只是按用户决定先固定数值，
+``description`` 里逐项写明。
 **数值零改动**，``param_hash`` 只取数值，故 ``calc_version`` / 全部回测基线不变。
 逐项依据、强度与变更触发条件见 ``deliverables/param-finalization-20261202/`` 与实现说明 D-47；
-此处只落结论，不把「保留初值」包装成「已验证最优」。
+此处只落结论，不把「保留初值」「用户锁定」包装成「已验证最优」。
 """
 
 from __future__ import annotations
@@ -340,32 +343,37 @@ PARAM_SPECS: dict[str, ParamSpec] = {
     "risk_severe_drop_pct": ParamSpec(
         key="risk_severe_drop_pct", group=_R, label="严重级跌幅阈值", kind="ratio",
         standard=0.12, minimum=0.05, maximum=0.20,
-        provisional=True,
-        description="TEC/L2 相关跌幅阈值，待回看；R29 保持 provisional：D-6/D-28 判定触发太少，调它等于拿噪声当证据",
+        provisional=False,
+        description="TEC/L2 相关跌幅阈值；R29 锁定（2026-12-03 用户决定）：D-6/D-28 判其触发太少、"
+                    "本无回看证据，用户接受该风险后锁定，不等于已验证",
     ),
     "risk_pctile_low": ParamSpec(
         key="risk_pctile_low", group=_R, label="估值分位低界", kind="ratio",
         standard=0.2, minimum=0.1, maximum=0.3,
-        provisional=True,
-        description="SEC-2 价值陷阱判定用；R29 保持 provisional：D-6 判定触发太少，等 §9.2 人工逐字段复核",
+        provisional=False,
+        description="SEC-2 价值陷阱判定用；R29 锁定（2026-12-03 用户决定）：D-6 判其触发太少、"
+                    "本无回看证据，用户接受该风险后锁定，不等于已验证",
     ),
     "risk_pctile_high": ParamSpec(
         key="risk_pctile_high", group=_R, label="估值分位高界", kind="ratio",
         standard=0.8, minimum=0.7, maximum=0.9,
-        provisional=True,
-        description="DIV-3 估值与价格双高判定用；R29 保持 provisional：D-6 判定触发太少，等 §9.2 人工逐字段复核",
+        provisional=False,
+        description="DIV-3 估值与价格双高判定用；R29 锁定（2026-12-03 用户决定）：D-6 判其触发太少、"
+                    "本无回看证据，用户接受该风险后锁定，不等于已验证",
     ),
     "stop_l1_ratio": ParamSpec(
         key="stop_l1_ratio", group=_R, label="L1 减仓比例", kind="ratio",
         standard=0.35, minimum=0.20, maximum=0.50,
-        provisional=True,
-        description="跌破趋势失效位先减一部分（需求 §5.5）；R29 保持 provisional：D-28 未决项 2 点名，触发样本不足",
+        provisional=False,
+        description="跌破趋势失效位先减一部分（需求 §5.5）；R29 锁定（2026-12-03 用户决定）："
+                    "D-28 未决项 2 点名、本无回看证据，用户接受该风险后锁定，不等于已验证",
     ),
     "stop_l2_pct": ParamSpec(
         key="stop_l2_pct", group=_R, label="L2 再清仓跌幅", kind="ratio",
         standard=0.08, minimum=0.03, maximum=0.15,
-        provisional=True,
-        description="L1 后继续下跌达该幅度触发 L2（需求 §5.5）；R29 保持 provisional：D-28 未决项 2 点名，触发样本不足",
+        provisional=False,
+        description="L1 后继续下跌达该幅度触发 L2（需求 §5.5）；R29 锁定（2026-12-03 用户决定）："
+                    "D-28 未决项 2 点名、本无回看证据，用户接受该风险后锁定，不等于已验证",
     ),
     # ===== 仓位（硬上限，改须二次确认）=====
     "single_cap": ParamSpec(

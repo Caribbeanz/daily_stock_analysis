@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- [参数] **R29 复核：5 项证据不足的风险参数按用户决定锁定（2026-12-03）**：用户逐项核对 24 项裁决后，
+  决定把原保持初值的 `risk_severe_drop_pct` / `risk_pctile_low` / `risk_pctile_high` / `stop_l1_ratio` /
+  `stop_l2_pct` **按建议锁定**（接受「未经回看」的风险）。`presets.py` 5 项翻 `provisional=False`，
+  `description` 逐项注明「2026-12-03 用户决定、不等于已验证」；注册表 **50 项全部已定**，配置页
+  「待回看」标签归零。**没有新增回看证据、没有改数值**：三档 `param_hash` 仍 `52bb1d7320` /
+  `70b866b7de` / `e677fa6b6b`，`calc_version` 与全部回测基线不变，无需重跑。**锁定 ≠ 验证通过**，
+  5 项补证条件不变（§9.2 人工逐字段复核 + 风险触发样本）。同步：`test_param_finalization.py`
+  改为断言「0 项 provisional」+「锁定项必须写明用户决定」、策略报告参数表随 `pending` 为空切换措辞并重生成、
+  需求 §5.16.2 / §9.2 / §10.2.1 / §10.2.2、实现说明 D-47、核对表
+  `deliverables/param-finalization-20261202/24项裁决核对表.md` 第五节记录核对结果。
 - [参数] **24 项 `provisional` 初值逐项定稿（R29 / D-47，2026-12-02）**：把 D-6 分布回看、
   增量 22–35 接线实测、增量 33 调参反证、用户裁决与三档/纸面回看已给出但散落的结论收口到注册表。
   **24 项全部有明确处置：19 项定稿（`provisional=False`）、5 项保持初值（`provisional=True`）、

@@ -351,18 +351,30 @@ def _params_section() -> str:
         "position": "仓位规则", "plan": "条件计划", "display": "展示与推送",
         "backtest": "回测健康度", "schedule": "调度",
     }
+    if pending:
+        pending_text = (
+            f"仍标 <span class='tag'>初值</span> 的 {len(pending)} 项是 "
+            + "、".join(f"<code>{_e(key)}</code>" for key in pending)
+            + "，证据不足，等复核后再定。"
+        )
+    else:
+        pending_text = (
+            "原 5 项证据不足的风险参数（<code>risk_severe_drop_pct</code> / "
+            "<code>risk_pctile_low</code> / <code>risk_pctile_high</code> / "
+            "<code>stop_l1_ratio</code> / <code>stop_l2_pct</code>）已按用户 2026-12-03 "
+            "决定锁定；<strong>「锁定」不等于「验证通过」</strong>——它们仍未经回看，"
+            "只是按用户决定先固定数值。"
+        )
     parts = [
         '<section id="params"><h2>一、策略参数</h2>',
         '<p class="note">取自参数注册表 <code>standard</code> 档（共 '
-        f"{len(PARAM_SPECS)} 项）。R29 / D-47（2026-12-02）已对原 24 项 "
-        "<code>provisional</code> 初值逐项裁决：<strong>19 项定稿、"
-        f"{len(pending)} 项保持初值</strong>；<strong>数值零改动</strong>，"
+        f"{len(PARAM_SPECS)} 项）。R29 / D-47 已对原 24 项 <code>provisional</code> "
+        "初值逐项裁决：<strong>19 项有依据定稿、5 项按用户决定锁定</strong>；"
+        "<strong>数值零改动</strong>，"
         f"<code>param_hash</code> 仍为 <code>{param_hash}…</code>，"
-        "全部回测基线继续有效。仍标 <span class='tag'>初值</span> 的 "
-        f"{len(pending)} 项是 "
-        + "、".join(f"<code>{_e(key)}</code>" for key in pending)
-        + "：D-6 / D-28 判定其触发次数太少，调它们等于拿噪声当证据，"
-        "等 §9.2 人工逐字段复核后再定，不冒充已定稿。逐项依据与强度见 "
+        "全部回测基线继续有效。"
+        + pending_text
+        + "逐项依据与强度见 "
         "<code>deliverables/param-finalization-20261202/</code>。"
         "实际回放口径见下表，二者不一致时以回放口径为准。</p>",
     ]
