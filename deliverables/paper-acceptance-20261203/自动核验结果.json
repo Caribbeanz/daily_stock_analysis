@@ -1,0 +1,6635 @@
+{
+  "generated_by": "scripts/assistant_paper_autocheck.py",
+  "db": "data/cache/pool20.db",
+  "cards": 50,
+  "item_stats": {
+    "①阶段": {
+      "ok": 50
+    },
+    "②趋势": {
+      "ok": 50
+    },
+    "②位置": {
+      "ok": 50
+    },
+    "③价位": {
+      "ok": 50
+    },
+    "④计划机械项": {
+      "ok": 50
+    },
+    "⑤风险机械项": {
+      "ok": 50
+    },
+    "⑥评分拆解": {
+      "ok": 50
+    },
+    "⑦分红": {
+      "ok": 50
+    },
+    "⑧估值样本": {
+      "ok": 50
+    },
+    "⑨建议↔阶段": {
+      "ok": 50
+    },
+    "⑩大盘/板块档位": {
+      "ok": 50
+    }
+  },
+  "mismatches": [],
+  "results": [
+    {
+      "card": "000423/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.85；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.03)] / 复算 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.03)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 76.20（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.3283%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.1854 vs 库 0.2625"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000423",
+        "day": "2026-11-20",
+        "close": 52.18,
+        "ma": 50.0345,
+        "slope": 0.004686125713350674,
+        "pos20": 0.85,
+        "alignment": 3,
+        "box_high": 53.37,
+        "box_low": 44.99,
+        "box_width": 0.18626361413647466,
+        "up_touches": 4,
+        "down_touches": 13,
+        "box_valid": false,
+        "levels": [
+          [
+            50.03,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            44.99,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            53.37,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            44.09,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 4.199999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 84.2,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 76.2,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1854,
+        "pb_pct": 0.6497,
+        "stored_pe": 0.2625,
+        "stored_pb": 0.8254,
+        "avg_pct": 0.41755000000000003,
+        "stored_avg": 0.54395,
+        "continuity": 10,
+        "div_yield": 5.3283,
+        "ttm_cash": 2.780301,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000423/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.75；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.2)] / 复算 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.2)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 71.00（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.3851%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.1619 vs 库 0.2525"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000423",
+        "day": "2026-11-23",
+        "close": 51.63,
+        "ma": 50.1965,
+        "slope": 0.004944320258035535,
+        "pos20": 0.75,
+        "alignment": 3,
+        "box_high": 53.37,
+        "box_low": 44.99,
+        "box_width": 0.18626361413647466,
+        "up_touches": 5,
+        "down_touches": 13,
+        "box_valid": false,
+        "levels": [
+          [
+            50.2,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            44.99,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            53.37,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            44.09,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 3.0,
+          "volume": -4.0,
+          "levels": 0.0
+        },
+        "tech": 79.0,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 71.0,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1619,
+        "pb_pct": 0.6228,
+        "stored_pe": 0.2525,
+        "stored_pb": 0.8093,
+        "avg_pct": 0.39235,
+        "stored_avg": 0.5309,
+        "continuity": 10,
+        "div_yield": 5.3851,
+        "ttm_cash": 2.780301,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000423/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.70；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.38)] / 复算 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.38)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 70.40（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.4292%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.1425 vs 库 0.2424"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000423",
+        "day": "2026-11-24",
+        "close": 51.21,
+        "ma": 50.38,
+        "slope": 0.00484462831759458,
+        "pos20": 0.7,
+        "alignment": 3,
+        "box_high": 53.37,
+        "box_low": 44.99,
+        "box_width": 0.18626361413647466,
+        "up_touches": 5,
+        "down_touches": 13,
+        "box_valid": false,
+        "levels": [
+          [
+            50.38,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            44.99,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            53.37,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            44.09,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 2.3999999999999995,
+          "volume": -4.0,
+          "levels": 0.0
+        },
+        "tech": 78.4,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 70.4,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1425,
+        "pb_pct": 0.6027,
+        "stored_pe": 0.2424,
+        "stored_pb": 0.8006,
+        "avg_pct": 0.3726,
+        "stored_avg": 0.5215,
+        "continuity": 10,
+        "div_yield": 5.4292,
+        "ttm_cash": 2.780301,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000423/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.80；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.61)] / 复算 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.61)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 79.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.357%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.1765 vs 库 0.2585"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000423",
+        "day": "2026-11-25",
+        "close": 51.9,
+        "ma": 50.6115,
+        "slope": 0.004656287909421749,
+        "pos20": 0.8,
+        "alignment": 3,
+        "box_high": 53.37,
+        "box_low": 44.99,
+        "box_width": 0.18626361413647466,
+        "up_touches": 5,
+        "down_touches": 13,
+        "box_valid": false,
+        "levels": [
+          [
+            50.61,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            44.99,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            53.37,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            44.09,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 3.6000000000000005,
+          "volume": 4.0,
+          "levels": 0.0
+        },
+        "tech": 87.6,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 79.6,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1765,
+        "pb_pct": 0.6347,
+        "stored_pe": 0.2585,
+        "stored_pb": 0.8173,
+        "avg_pct": 0.4056,
+        "stored_avg": 0.5379,
+        "continuity": 10,
+        "div_yield": 5.357,
+        "ttm_cash": 2.780301,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000423/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.75；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.84)] / 复算 [('invalid', 44.09), ('resistance', 53.37), ('support', 44.99), ('support', 50.84)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 71.00（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.3643%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.1749 vs 库 0.2573"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000423",
+        "day": "2026-11-26",
+        "close": 51.83,
+        "ma": 50.8365,
+        "slope": 0.004271349211930052,
+        "pos20": 0.75,
+        "alignment": 2,
+        "box_high": 53.37,
+        "box_low": 44.99,
+        "box_width": 0.18626361413647466,
+        "up_touches": 6,
+        "down_touches": 13,
+        "box_valid": false,
+        "levels": [
+          [
+            50.84,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            44.99,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            53.37,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            44.09,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 2.0,
+          "position": 3.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 79.0,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 71.0,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1749,
+        "pb_pct": 0.6339,
+        "stored_pe": 0.2573,
+        "stored_pb": 0.817,
+        "avg_pct": 0.4044,
+        "stored_avg": 0.53715,
+        "continuity": 10,
+        "div_yield": 5.3643,
+        "ttm_cash": 2.780301,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000538/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=1.00；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 48.05), ('resistance', 56.63), ('support', 49.03), ('support', 54.81)] / 复算 [('invalid', 48.05), ('resistance', 56.63), ('support', 49.03), ('support', 54.81)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 77.52（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 2.8067%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.408 vs 库 0.1439"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000538",
+        "day": "2026-11-20",
+        "close": 56.4,
+        "ma": 54.810500000000005,
+        "slope": 0.002879748299634474,
+        "pos20": 1.0,
+        "alignment": 3,
+        "box_high": 56.63,
+        "box_low": 49.03,
+        "box_width": 0.15500713848664086,
+        "up_touches": 7,
+        "down_touches": 12,
+        "box_valid": false,
+        "levels": [
+          [
+            54.81,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            49.03,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            56.63,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            48.05,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 11.518993198537895,
+          "alignment": 6.0,
+          "position": 6.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 85.5189931985379,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 77.52,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.408,
+        "pb_pct": 0.6401,
+        "stored_pe": 0.1439,
+        "stored_pb": 0.2767,
+        "avg_pct": 0.52405,
+        "stored_avg": 0.2103,
+        "continuity": 10,
+        "div_yield": 2.8067,
+        "ttm_cash": 1.583,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000538/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.80；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 48.05), ('resistance', 56.63), ('support', 49.03), ('support', 54.93)] / 复算 [('invalid', 48.05), ('resistance', 56.63), ('support', 49.03), ('support', 54.93)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 73.58（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 2.8263%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.3635 vs 库 0.129"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000538",
+        "day": "2026-11-23",
+        "close": 56.01,
+        "ma": 54.9295,
+        "slope": 0.0029952512056763973,
+        "pos20": 0.8,
+        "alignment": 3,
+        "box_high": 56.63,
+        "box_low": 49.03,
+        "box_width": 0.15500713848664086,
+        "up_touches": 8,
+        "down_touches": 11,
+        "box_valid": false,
+        "levels": [
+          [
+            54.93,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            49.03,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            56.63,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            48.05,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 11.98100482270559,
+          "alignment": 6.0,
+          "position": 3.6000000000000005,
+          "volume": -4.0,
+          "levels": 0.0
+        },
+        "tech": 79.5810048227056,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 73.58,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.3635,
+        "pb_pct": 0.5816,
+        "stored_pe": 0.129,
+        "stored_pb": 0.2469,
+        "avg_pct": 0.47255,
+        "stored_avg": 0.18795,
+        "continuity": 10,
+        "div_yield": 2.8263,
+        "ttm_cash": 1.583,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000538/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S2 / 复算 S2"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.60；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 48.5), ('resistance', 56.63), ('support', 49.49), ('support', 55.02)] / 复算 [('invalid', 48.5), ('resistance', 56.63), ('support', 49.49), ('support', 55.02)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 58.31（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 2.8678%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.2945 vs 库 0.1025"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S2 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000538",
+        "day": "2026-11-24",
+        "close": 55.2,
+        "ma": 55.017999999999994,
+        "slope": 0.0027771379078402837,
+        "pos20": 0.6,
+        "alignment": 3,
+        "box_high": 56.63,
+        "box_low": 49.49,
+        "box_width": 0.14427157001414428,
+        "up_touches": 9,
+        "down_touches": 19,
+        "box_valid": true,
+        "levels": [
+          [
+            55.02,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            49.49,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            56.63,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            48.5,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S2",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 11.108551631361134,
+          "alignment": 6.0,
+          "position": 1.1999999999999997,
+          "volume": 0.0,
+          "levels": -4.0
+        },
+        "tech": 64.30855163136114,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 58.31,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.2945,
+        "pb_pct": 0.5014,
+        "stored_pe": 0.1025,
+        "stored_pb": 0.2013,
+        "avg_pct": 0.39794999999999997,
+        "stored_avg": 0.1519,
+        "continuity": 10,
+        "div_yield": 2.8678,
+        "ttm_cash": 1.583,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000538/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S2 / 复算 S2"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.65；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 48.64), ('resistance', 56.63), ('support', 49.63), ('support', 55.13)] / 复算 [('invalid', 48.64), ('resistance', 56.63), ('support', 49.63), ('support', 55.13)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 58.04（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 2.8605%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.3023 vs 库 0.1071"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S2 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000538",
+        "day": "2026-11-25",
+        "close": 55.34,
+        "ma": 55.1345,
+        "slope": 0.0025588743157353333,
+        "pos20": 0.65,
+        "alignment": 3,
+        "box_high": 56.63,
+        "box_low": 49.63,
+        "box_width": 0.14104372355430184,
+        "up_touches": 10,
+        "down_touches": 21,
+        "box_valid": true,
+        "levels": [
+          [
+            55.13,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            49.63,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            56.63,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            48.64,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S2",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 10.235497262941333,
+          "alignment": 6.0,
+          "position": 1.8000000000000003,
+          "volume": 0.0,
+          "levels": -4.0
+        },
+        "tech": 64.03549726294133,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 58.04,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.3023,
+        "pb_pct": 0.5103,
+        "stored_pe": 0.1071,
+        "stored_pb": 0.2058,
+        "avg_pct": 0.4063,
+        "stored_avg": 0.15645,
+        "continuity": 10,
+        "div_yield": 2.8605,
+        "ttm_cash": 1.583,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000538/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S4 / 复算 S4"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.45；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 48.64), ('resistance', 55.24), ('resistance', 56.63), ('support', 49.63)] / 复算 [('invalid', 48.64), ('resistance', 55.24), ('resistance', 56.63), ('support', 49.63)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 50.67（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 2.873%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.2896 vs 库 0.1006"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S4 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000538",
+        "day": "2026-11-26",
+        "close": 55.1,
+        "ma": 55.242999999999995,
+        "slope": 0.0023164043544739313,
+        "pos20": 0.45,
+        "alignment": 2,
+        "box_high": 56.63,
+        "box_low": 49.63,
+        "box_width": 0.14104372355430184,
+        "up_touches": 11,
+        "down_touches": 20,
+        "box_valid": true,
+        "levels": [
+          [
+            49.63,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            55.24,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            56.63,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            48.64,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S4",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 9.265617417895724,
+          "alignment": 2.0,
+          "position": -0.5999999999999999,
+          "volume": 0.0,
+          "levels": -4.0
+        },
+        "tech": 56.665617417895724,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 50.67,
+        "market_regime": "偏弱",
+        "sector_name": "中药",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.2896,
+        "pb_pct": 0.4877,
+        "stored_pe": 0.1006,
+        "stored_pb": 0.196,
+        "avg_pct": 0.38865000000000005,
+        "stored_avg": 0.1483,
+        "continuity": 10,
+        "div_yield": 2.873,
+        "ttm_cash": 1.583,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000672/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S3 / 复算 S3"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏弱 / 复算 偏弱"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.76), ('resistance', 13.03), ('resistance', 16.03), ('support', 12.0)] / 复算 [('invalid', 11.76), ('resistance', 13.03), ('resistance', 16.03), ('support', 12.0)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2', 'SEC-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 6.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.2863%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S3 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000672",
+        "day": "2026-11-20",
+        "close": 12.05,
+        "ma": 13.032499999999999,
+        "slope": -0.00565186593595051,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 16.03,
+        "box_low": 12.0,
+        "box_width": 0.33583333333333343,
+        "up_touches": 2,
+        "down_touches": 3,
+        "box_valid": false,
+        "levels": [
+          [
+            12.0,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            13.03,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            16.03,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.76,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S3",
+        "trend": "偏弱",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -12.0,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 14.6,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 6.6,
+        "market_regime": "偏弱",
+        "sector_name": "建筑材料",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0,
+        "pb_pct": 0.5755,
+        "stored_pe": 0.0,
+        "stored_pb": 0.2071,
+        "avg_pct": 0.28775,
+        "stored_avg": 0.10355,
+        "continuity": 10,
+        "div_yield": 5.2863,
+        "ttm_cash": 0.637,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-2",
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000672/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S3 / 复算 S3"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏弱 / 复算 偏弱"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.10；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.59), ('resistance', 12.96), ('resistance', 16.03), ('support', 11.83)] / 复算 [('invalid', 11.59), ('resistance', 12.96), ('resistance', 16.03), ('support', 11.83)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2', 'SEC-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 7.20（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.1958%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.0014 vs 库 0.0005"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S3 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000672",
+        "day": "2026-11-23",
+        "close": 12.26,
+        "ma": 12.964500000000001,
+        "slope": -0.005578675064672138,
+        "pos20": 0.1,
+        "alignment": 0,
+        "box_high": 16.03,
+        "box_low": 11.83,
+        "box_width": 0.35502958579881666,
+        "up_touches": 2,
+        "down_touches": 2,
+        "box_valid": false,
+        "levels": [
+          [
+            11.83,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            12.96,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            16.03,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.59,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S3",
+        "trend": "偏弱",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -12.0,
+          "alignment": -6.0,
+          "position": -4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 15.2,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 7.2,
+        "market_regime": "偏弱",
+        "sector_name": "建筑材料",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0014,
+        "pb_pct": 0.5898,
+        "stored_pe": 0.0005,
+        "stored_pb": 0.2135,
+        "avg_pct": 0.2956,
+        "stored_avg": 0.107,
+        "continuity": 10,
+        "div_yield": 5.1958,
+        "ttm_cash": 0.637,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-2",
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000672/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S3 / 复算 S3"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏弱 / 复算 偏弱"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.10；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.59), ('resistance', 12.91), ('resistance', 16.03), ('support', 11.83)] / 复算 [('invalid', 11.59), ('resistance', 12.91), ('resistance', 16.03), ('support', 11.83)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2', 'SEC-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 7.20（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.2042%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.0014 vs 库 0.0005"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S3 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000672",
+        "day": "2026-11-24",
+        "close": 12.24,
+        "ma": 12.913,
+        "slope": -0.0050867924528301845,
+        "pos20": 0.1,
+        "alignment": 0,
+        "box_high": 16.03,
+        "box_low": 11.83,
+        "box_width": 0.35502958579881666,
+        "up_touches": 2,
+        "down_touches": 2,
+        "box_valid": false,
+        "levels": [
+          [
+            11.83,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            12.91,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            16.03,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.59,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S3",
+        "trend": "偏弱",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -12.0,
+          "alignment": -6.0,
+          "position": -4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 15.2,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 7.2,
+        "market_regime": "偏弱",
+        "sector_name": "建筑材料",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0014,
+        "pb_pct": 0.5863,
+        "stored_pe": 0.0005,
+        "stored_pb": 0.2124,
+        "avg_pct": 0.29385,
+        "stored_avg": 0.10645,
+        "continuity": 10,
+        "div_yield": 5.2042,
+        "ttm_cash": 0.637,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-2",
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000672/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S3 / 复算 S3"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏弱 / 复算 偏弱"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.41), ('resistance', 12.8), ('resistance', 16.03), ('support', 11.64)] / 复算 [('invalid', 11.41), ('resistance', 12.8), ('resistance', 16.03), ('support', 11.64)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2', 'SEC-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 6.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.4631%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S3 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000672",
+        "day": "2026-11-25",
+        "close": 11.66,
+        "ma": 12.800999999999998,
+        "slope": -0.00564791619221134,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 16.03,
+        "box_low": 11.64,
+        "box_width": 0.3771477663230241,
+        "up_touches": 2,
+        "down_touches": 2,
+        "box_valid": false,
+        "levels": [
+          [
+            11.64,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            12.8,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            16.03,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.41,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S3",
+        "trend": "偏弱",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -12.0,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 14.6,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 6.6,
+        "market_regime": "偏弱",
+        "sector_name": "建筑材料",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0,
+        "pb_pct": 0.5321,
+        "stored_pe": 0.0,
+        "stored_pb": 0.1892,
+        "avg_pct": 0.26605,
+        "stored_avg": 0.0946,
+        "continuity": 10,
+        "div_yield": 5.4631,
+        "ttm_cash": 0.637,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-2",
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "000672/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S3 / 复算 S3"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏弱 / 复算 偏弱"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.10；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.29), ('resistance', 12.74), ('resistance', 16.03), ('support', 11.52)] / 复算 [('invalid', 11.29), ('resistance', 12.74), ('resistance', 16.03), ('support', 11.52)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2', 'SEC-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 7.20（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 5.4398%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.0014 vs 库 0.0005"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S3 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "000672",
+        "day": "2026-11-26",
+        "close": 11.71,
+        "ma": 12.7355,
+        "slope": -0.005794670428119412,
+        "pos20": 0.1,
+        "alignment": 0,
+        "box_high": 16.03,
+        "box_low": 11.52,
+        "box_width": 0.3914930555555557,
+        "up_touches": 2,
+        "down_touches": 2,
+        "box_valid": false,
+        "levels": [
+          [
+            11.52,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            12.74,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            16.03,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.29,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S3",
+        "trend": "偏弱",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -12.0,
+          "alignment": -6.0,
+          "position": -4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 15.2,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 7.2,
+        "market_regime": "偏弱",
+        "sector_name": "建筑材料",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0014,
+        "pb_pct": 0.541,
+        "stored_pe": 0.0005,
+        "stored_pb": 0.1928,
+        "avg_pct": 0.2712,
+        "stored_avg": 0.09665,
+        "continuity": 10,
+        "div_yield": 5.4398,
+        "ttm_cash": 0.637,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-2",
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "002415/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.70；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 31.21), ('resistance', 36.18), ('support', 31.85), ('support', 34.89)] / 复算 [('invalid', 31.21), ('resistance', 36.18), ('support', 31.85), ('support', 34.89)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 68.40（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.6879%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.0769 vs 库 0.0552"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "002415",
+        "day": "2026-11-20",
+        "close": 35.25,
+        "ma": 34.894999999999996,
+        "slope": 0.0035821592135585147,
+        "pos20": 0.7,
+        "alignment": 2,
+        "box_high": 36.18,
+        "box_low": 31.85,
+        "box_width": 0.13594976452119303,
+        "up_touches": 13,
+        "down_touches": 11,
+        "box_valid": true,
+        "levels": [
+          [
+            34.89,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            31.85,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            36.18,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            31.21,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 2.0,
+          "position": 2.3999999999999995,
+          "volume": 0.0,
+          "levels": -4.0
+        },
+        "tech": 74.4,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 68.4,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0769,
+        "pb_pct": 0.7637,
+        "stored_pe": 0.0552,
+        "stored_pb": 0.2581,
+        "avg_pct": 0.4203,
+        "stored_avg": 0.15665,
+        "continuity": 10,
+        "div_yield": 3.6879,
+        "ttm_cash": 1.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "002415/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.55；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 31.21), ('resistance', 36.18), ('support', 31.85), ('support', 34.9)] / 复算 [('invalid', 31.21), ('resistance', 36.18), ('support', 31.85), ('support', 34.9)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 70.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.6984%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.0741 vs 库 0.0524"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "002415",
+        "day": "2026-11-23",
+        "close": 35.15,
+        "ma": 34.903,
+        "slope": 0.0030040859058060613,
+        "pos20": 0.55,
+        "alignment": 3,
+        "box_high": 36.18,
+        "box_low": 31.85,
+        "box_width": 0.13594976452119303,
+        "up_touches": 13,
+        "down_touches": 11,
+        "box_valid": true,
+        "levels": [
+          [
+            34.9,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            31.85,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            36.18,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            31.21,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 0.6000000000000005,
+          "volume": 0.0,
+          "levels": -4.0
+        },
+        "tech": 76.6,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 70.6,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0741,
+        "pb_pct": 0.7503,
+        "stored_pe": 0.0524,
+        "stored_pb": 0.2538,
+        "avg_pct": 0.4122,
+        "stored_avg": 0.1531,
+        "continuity": 10,
+        "div_yield": 3.6984,
+        "ttm_cash": 1.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "002415/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S4 / 复算 S4"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.45；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 31.21), ('resistance', 34.93), ('resistance', 36.18), ('support', 31.85)] / 复算 [('invalid', 31.21), ('resistance', 34.93), ('resistance', 36.18), ('support', 31.85)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 59.22（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.7303%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.0644 vs 库 0.0473"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S4 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "002415",
+        "day": "2026-11-24",
+        "close": 34.85,
+        "ma": 34.933,
+        "slope": 0.002454396615424721,
+        "pos20": 0.45,
+        "alignment": 3,
+        "box_high": 36.18,
+        "box_low": 31.85,
+        "box_width": 0.13594976452119303,
+        "up_touches": 13,
+        "down_touches": 11,
+        "box_valid": true,
+        "levels": [
+          [
+            31.85,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            34.93,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            36.18,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            31.21,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S4",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 9.817586461698884,
+          "alignment": 6.0,
+          "position": -0.5999999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 65.21758646169889,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 59.22,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0644,
+        "pb_pct": 0.7041,
+        "stored_pe": 0.0473,
+        "stored_pb": 0.2384,
+        "avg_pct": 0.38425,
+        "stored_avg": 0.14285,
+        "continuity": 10,
+        "div_yield": 3.7303,
+        "ttm_cash": 1.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "002415/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S4 / 复算 S4"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.10；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 31.21), ('resistance', 34.94), ('resistance', 36.18), ('support', 31.85)] / 复算 [('invalid', 31.21), ('resistance', 34.94), ('resistance', 36.18), ('support', 31.85)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 39.64（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.8001%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.0342 vs 库 0.0274"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S4 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "002415",
+        "day": "2026-11-25",
+        "close": 34.21,
+        "ma": 34.936,
+        "slope": 0.0016100643448654155,
+        "pos20": 0.1,
+        "alignment": 3,
+        "box_high": 36.18,
+        "box_low": 31.85,
+        "box_width": 0.13594976452119303,
+        "up_touches": 13,
+        "down_touches": 11,
+        "box_valid": true,
+        "levels": [
+          [
+            31.85,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            34.94,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            36.18,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            31.21,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S4",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": 6.440257379461661,
+          "alignment": 6.0,
+          "position": -4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 45.64025737946166,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 39.64,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0342,
+        "pb_pct": 0.6293,
+        "stored_pe": 0.0274,
+        "stored_pb": 0.2133,
+        "avg_pct": 0.33175,
+        "stored_avg": 0.12035,
+        "continuity": 10,
+        "div_yield": 3.8001,
+        "ttm_cash": 1.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "002415/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S4 / 复算 S4"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 31.21), ('resistance', 34.86), ('resistance', 36.18), ('support', 31.85)] / 复算 [('invalid', 31.21), ('resistance', 34.86), ('resistance', 36.18), ('support', 31.85)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 25.39（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.9168%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.0137 vs 库 0.0102"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S4 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "002415",
+        "day": "2026-11-26",
+        "close": 33.19,
+        "ma": 34.856,
+        "slope": 0.00019815343968525943,
+        "pos20": 0.05,
+        "alignment": 1,
+        "box_high": 36.18,
+        "box_low": 31.85,
+        "box_width": 0.13594976452119303,
+        "up_touches": 13,
+        "down_touches": 11,
+        "box_valid": true,
+        "levels": [
+          [
+            31.85,
+            "support",
+            "箱体下沿+近 N 日最低"
+          ],
+          [
+            34.86,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            36.18,
+            "resistance",
+            "箱体上沿+近 N 日最高"
+          ],
+          [
+            31.21,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S4",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": 0.7926137587410378,
+          "alignment": -2.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 31.39261375874104,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 25.39,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0137,
+        "pb_pct": 0.4918,
+        "stored_pe": 0.0102,
+        "stored_pb": 0.1668,
+        "avg_pct": 0.25275000000000003,
+        "stored_avg": 0.0885,
+        "continuity": 10,
+        "div_yield": 3.9168,
+        "ttm_cash": 1.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "301589/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 132.57), ('resistance', 155.13), ('resistance', 168.97), ('support', 135.28)] / 复算 [('invalid', 132.57), ('resistance', 155.13), ('resistance', 168.97), ('support', 135.28)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 13.14（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 2 年 / TTM 1.0676%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 671 行 2024-02-08~2026-11-20"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "301589",
+        "day": "2026-11-20",
+        "close": 148.0,
+        "ma": 155.1295,
+        "slope": -0.0018647482749481665,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 168.97,
+        "box_low": 135.28,
+        "box_width": 0.24903903015966883,
+        "up_touches": 3,
+        "down_touches": 2,
+        "box_valid": false,
+        "levels": [
+          [
+            135.28,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            155.13,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            168.97,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            132.57,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -7.458993099792666,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 19.141006900207334,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 13.14,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1672,
+        "pb_pct": 0.0851,
+        "stored_pe": 0.1672,
+        "stored_pb": 0.0851,
+        "avg_pct": 0.12614999999999998,
+        "stored_avg": 0.12614999999999998,
+        "continuity": 2,
+        "div_yield": 1.0676,
+        "ttm_cash": 1.58,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "301589/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.40；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 134.67), ('resistance', 154.71), ('resistance', 168.97), ('support', 137.42)] / 复算 [('invalid', 134.67), ('resistance', 154.71), ('resistance', 168.97), ('support', 137.42)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 12.74（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 2 年 / TTM 1.0283%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 672 行 2024-02-08~2026-11-23"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "301589",
+        "day": "2026-11-23",
+        "close": 153.65,
+        "ma": 154.7115,
+        "slope": -0.0025140253125777627,
+        "pos20": 0.4,
+        "alignment": 0,
+        "box_high": 168.97,
+        "box_low": 137.42,
+        "box_width": 0.22958812399941794,
+        "up_touches": 3,
+        "down_touches": 6,
+        "box_valid": false,
+        "levels": [
+          [
+            137.42,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            154.71,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            168.97,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            134.67,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -10.056101250311052,
+          "alignment": -6.0,
+          "position": -1.1999999999999997,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 20.74389874968895,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 12.74,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.2981,
+        "pb_pct": 0.1267,
+        "stored_pe": 0.2981,
+        "stored_pb": 0.1267,
+        "avg_pct": 0.21239999999999998,
+        "stored_avg": 0.21239999999999998,
+        "continuity": 2,
+        "div_yield": 1.0283,
+        "ttm_cash": 1.58,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "301589/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.45；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 134.67), ('resistance', 154.65), ('resistance', 168.97), ('support', 137.42)] / 复算 [('invalid', 134.67), ('resistance', 154.65), ('resistance', 168.97), ('support', 137.42)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 25.86（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 2 年 / TTM 1.0255%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 673 行 2024-02-08~2026-11-24"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "301589",
+        "day": "2026-11-24",
+        "close": 154.07,
+        "ma": 154.64600000000002,
+        "slope": -0.0023844817010836047,
+        "pos20": 0.45,
+        "alignment": 0,
+        "box_high": 168.97,
+        "box_low": 137.42,
+        "box_width": 0.22958812399941794,
+        "up_touches": 3,
+        "down_touches": 5,
+        "box_valid": false,
+        "levels": [
+          [
+            137.42,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            154.65,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            168.97,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            134.67,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": -9.537926804334418,
+          "alignment": -6.0,
+          "position": -0.5999999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 33.86207319566558,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 25.86,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.3036,
+        "pb_pct": 0.1384,
+        "stored_pe": 0.3036,
+        "stored_pb": 0.1384,
+        "avg_pct": 0.22099999999999997,
+        "stored_avg": 0.22099999999999997,
+        "continuity": 2,
+        "div_yield": 1.0255,
+        "ttm_cash": 1.58,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "301589/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 134.67), ('resistance', 154.22), ('resistance', 168.97), ('support', 137.42)] / 复算 [('invalid', 134.67), ('resistance', 154.22), ('resistance', 168.97), ('support', 137.42)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 9.71（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 2 年 / TTM 1.073%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 674 行 2024-02-08~2026-11-25"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "301589",
+        "day": "2026-11-25",
+        "close": 147.25,
+        "ma": 154.2215,
+        "slope": -0.002723368329490496,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 168.97,
+        "box_low": 137.42,
+        "box_width": 0.22958812399941794,
+        "up_touches": 3,
+        "down_touches": 4,
+        "box_valid": false,
+        "levels": [
+          [
+            137.42,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            154.22,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            168.97,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            134.67,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -10.893473317961984,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 15.706526682038016,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 9.71,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.1441,
+        "pb_pct": 0.0788,
+        "stored_pe": 0.1441,
+        "stored_pb": 0.0788,
+        "avg_pct": 0.11145,
+        "stored_avg": 0.11145,
+        "continuity": 2,
+        "div_yield": 1.073,
+        "ttm_cash": 1.58,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "301589/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.15；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 134.67), ('resistance', 154.1), ('resistance', 168.97), ('support', 137.42)] / 复算 [('invalid', 134.67), ('resistance', 154.1), ('resistance', 168.97), ('support', 137.42)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 11.53（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 2 年 / TTM 1.054%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 675 行 2024-02-08~2026-11-26"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "301589",
+        "day": "2026-11-26",
+        "close": 149.9,
+        "ma": 154.10150000000002,
+        "slope": -0.002568126785645624,
+        "pos20": 0.15,
+        "alignment": 0,
+        "box_high": 168.97,
+        "box_low": 137.42,
+        "box_width": 0.22958812399941794,
+        "up_touches": 3,
+        "down_touches": 3,
+        "box_valid": false,
+        "levels": [
+          [
+            137.42,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            154.1,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            168.97,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            134.67,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -10.272507142582496,
+          "alignment": -6.0,
+          "position": -4.199999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 17.527492857417506,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 11.53,
+        "market_regime": "偏弱",
+        "sector_name": "计算机设备",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.2018,
+        "pb_pct": 0.095,
+        "stored_pe": 0.2018,
+        "stored_pb": 0.095,
+        "avg_pct": 0.1484,
+        "stored_avg": 0.1484,
+        "continuity": 2,
+        "div_yield": 1.054,
+        "ttm_cash": 1.58,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600012/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.50；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 14.9), ('resistance', 17.74), ('resistance', 18.65), ('support', 15.2)] / 复算 [('invalid', 14.9), ('resistance', 17.74), ('resistance', 18.65), ('support', 15.2)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-3', 'FUN-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 47.53（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.7225%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.2912 vs 库 0.7196"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 中性"
+        }
+      ],
+      "rc": {
+        "code": "600012",
+        "day": "2026-11-20",
+        "close": 17.73,
+        "ma": 17.7405,
+        "slope": 0.0014821124361158592,
+        "pos20": 0.5,
+        "alignment": 2,
+        "box_high": 18.65,
+        "box_low": 15.2,
+        "box_width": 0.22697368421052627,
+        "up_touches": 3,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            15.2,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            17.74,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            18.65,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            14.9,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 5.928449744463437,
+          "alignment": 2.0,
+          "position": 0.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 57.928449744463435,
+        "market_adj": -6.4,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 47.53,
+        "market_regime": "偏弱",
+        "sector_name": "公路铁路运输",
+        "sector_strength": "中性",
+        "pe_pct": 0.2912,
+        "pb_pct": 0.831,
+        "stored_pe": 0.7196,
+        "stored_pb": 0.9429,
+        "avg_pct": 0.5610999999999999,
+        "stored_avg": 0.83125,
+        "continuity": 10,
+        "div_yield": 3.7225,
+        "ttm_cash": 0.66,
+        "fund_hits": 1,
+        "risks": [
+          "DIV-3"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600012/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.45；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 14.9), ('resistance', 17.73), ('resistance', 18.65), ('support', 15.2)] / 复算 [('invalid', 14.9), ('resistance', 17.73), ('resistance', 18.65), ('support', 15.2)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 46.29（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.7309%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.2826 vs 库 0.716"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 中性"
+        }
+      ],
+      "rc": {
+        "code": "600012",
+        "day": "2026-11-23",
+        "close": 17.69,
+        "ma": 17.728,
+        "slope": 0.0013229991766743553,
+        "pos20": 0.45,
+        "alignment": 2,
+        "box_high": 18.65,
+        "box_low": 15.2,
+        "box_width": 0.22697368421052627,
+        "up_touches": 3,
+        "down_touches": 8,
+        "box_valid": false,
+        "levels": [
+          [
+            15.2,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            17.73,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            18.65,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            14.9,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 5.291996706697422,
+          "alignment": 2.0,
+          "position": -0.5999999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 56.691996706697424,
+        "market_adj": -6.4,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 46.29,
+        "market_regime": "偏弱",
+        "sector_name": "公路铁路运输",
+        "sector_strength": "中性",
+        "pe_pct": 0.2826,
+        "pb_pct": 0.8272,
+        "stored_pe": 0.716,
+        "stored_pb": 0.9415,
+        "avg_pct": 0.5549000000000001,
+        "stored_avg": 0.82875,
+        "continuity": 10,
+        "div_yield": 3.7309,
+        "ttm_cash": 0.66,
+        "fund_hits": 1,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600012/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.40；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 14.9), ('resistance', 17.71), ('resistance', 18.65), ('support', 15.2)] / 复算 [('invalid', 14.9), ('resistance', 17.71), ('resistance', 18.65), ('support', 15.2)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 48.46（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.7436%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.2699 vs 库 0.7096"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 中性"
+        }
+      ],
+      "rc": {
+        "code": "600012",
+        "day": "2026-11-24",
+        "close": 17.63,
+        "ma": 17.707,
+        "slope": 0.0010160351922804147,
+        "pos20": 0.4,
+        "alignment": 3,
+        "box_high": 18.65,
+        "box_low": 15.2,
+        "box_width": 0.22697368421052627,
+        "up_touches": 3,
+        "down_touches": 7,
+        "box_valid": false,
+        "levels": [
+          [
+            15.2,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            17.71,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            18.65,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            14.9,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 4.064140769121659,
+          "alignment": 6.0,
+          "position": -1.1999999999999997,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 58.86414076912166,
+        "market_adj": -6.4,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 48.46,
+        "market_regime": "偏弱",
+        "sector_name": "公路铁路运输",
+        "sector_strength": "中性",
+        "pe_pct": 0.2699,
+        "pb_pct": 0.8178,
+        "stored_pe": 0.7096,
+        "stored_pb": 0.9383,
+        "avg_pct": 0.54385,
+        "stored_avg": 0.82395,
+        "continuity": 10,
+        "div_yield": 3.7436,
+        "ttm_cash": 0.66,
+        "fund_hits": 1,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600012/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.30；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 14.9), ('resistance', 17.7), ('resistance', 18.65), ('support', 15.2)] / 复算 [('invalid', 14.9), ('resistance', 17.7), ('resistance', 18.65), ('support', 15.2)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 30.84（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.7714%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.2408 vs 库 0.6949"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600012",
+        "day": "2026-11-25",
+        "close": 17.5,
+        "ma": 17.7025,
+        "slope": 0.00031117397454030955,
+        "pos20": 0.3,
+        "alignment": 3,
+        "box_high": 18.65,
+        "box_low": 15.2,
+        "box_width": 0.22697368421052627,
+        "up_touches": 3,
+        "down_touches": 7,
+        "box_valid": false,
+        "levels": [
+          [
+            15.2,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            17.7,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            18.65,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            14.9,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": 1.2446958981612382,
+          "alignment": 6.0,
+          "position": -2.4000000000000004,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 42.84469589816124,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 30.84,
+        "market_regime": "偏弱",
+        "sector_name": "公路铁路运输",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.2408,
+        "pb_pct": 0.8044,
+        "stored_pe": 0.6949,
+        "stored_pb": 0.9337,
+        "avg_pct": 0.5226,
+        "stored_avg": 0.8143,
+        "continuity": 10,
+        "div_yield": 3.7714,
+        "ttm_cash": 0.66,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600012/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.35；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 14.9), ('resistance', 17.68), ('resistance', 18.65), ('support', 15.2)] / 复算 [('invalid', 14.9), ('resistance', 17.68), ('resistance', 18.65), ('support', 15.2)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['FUN-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 20.73（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.7585%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.2555 vs 库 0.7011"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600012",
+        "day": "2026-11-26",
+        "close": 17.56,
+        "ma": 17.682499999999997,
+        "slope": -0.0003669206886819352,
+        "pos20": 0.35,
+        "alignment": 1,
+        "box_high": 18.65,
+        "box_low": 15.2,
+        "box_width": 0.22697368421052627,
+        "up_touches": 3,
+        "down_touches": 7,
+        "box_valid": false,
+        "levels": [
+          [
+            15.2,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            17.68,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            18.65,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            14.9,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -1.467682754727741,
+          "alignment": -2.0,
+          "position": -1.8000000000000003,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 32.732317245272256,
+        "market_adj": -8.0,
+        "fund_adj": -2.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 20.73,
+        "market_regime": "偏弱",
+        "sector_name": "公路铁路运输",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.2555,
+        "pb_pct": 0.8074,
+        "stored_pe": 0.7011,
+        "stored_pb": 0.9347,
+        "avg_pct": 0.53145,
+        "stored_avg": 0.8179,
+        "continuity": 10,
+        "div_yield": 3.7585,
+        "ttm_cash": 0.66,
+        "fund_hits": 1,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600901/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.95；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.3), ('resistance', 7.92), ('support', 6.43), ('support', 7.59)] / 复算 [('invalid', 6.3), ('resistance', 7.92), ('support', 6.43), ('support', 7.59)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-3', 'SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 75.40（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 8 年 / TTM 3.8363%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.9959 vs 库 0.8281"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600901",
+        "day": "2026-11-20",
+        "close": 7.82,
+        "ma": 7.592499999999999,
+        "slope": 0.004608232837027538,
+        "pos20": 0.95,
+        "alignment": 3,
+        "box_high": 7.92,
+        "box_low": 6.43,
+        "box_width": 0.23172628304821155,
+        "up_touches": 6,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            7.59,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.43,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.92,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.3,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 5.3999999999999995,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 85.4,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 75.4,
+        "market_regime": "偏弱",
+        "sector_name": "多元金融",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.9959,
+        "pb_pct": 0.9986,
+        "stored_pe": 0.8281,
+        "stored_pb": 0.8928,
+        "avg_pct": 0.99725,
+        "stored_avg": 0.8604499999999999,
+        "continuity": 8,
+        "div_yield": 3.8363,
+        "ttm_cash": 0.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?",
+          "DIV-3"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600901/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.80；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.63)] / 复算 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.63)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-3']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 69.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 8 年 / TTM 3.856%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.989 vs 库 0.8234"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600901",
+        "day": "2026-11-23",
+        "close": 7.78,
+        "ma": 7.6275,
+        "slope": 0.004765100671140945,
+        "pos20": 0.8,
+        "alignment": 3,
+        "box_high": 7.92,
+        "box_low": 6.46,
+        "box_width": 0.2260061919504644,
+        "up_touches": 7,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            7.63,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.92,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 3.6000000000000005,
+          "volume": -4.0,
+          "levels": 0.0
+        },
+        "tech": 79.6,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 69.6,
+        "market_regime": "偏弱",
+        "sector_name": "多元金融",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.989,
+        "pb_pct": 0.9918,
+        "stored_pe": 0.8234,
+        "stored_pb": 0.8867,
+        "avg_pct": 0.9904,
+        "stored_avg": 0.8550500000000001,
+        "continuity": 8,
+        "div_yield": 3.856,
+        "ttm_cash": 0.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?",
+          "DIV-3"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600901/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.65；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.65)] / 复算 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.65)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-3']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 67.80（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 8 年 / TTM 3.866%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.9877 vs 库 0.8226"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600901",
+        "day": "2026-11-24",
+        "close": 7.76,
+        "ma": 7.6465000000000005,
+        "slope": 0.004506552554158886,
+        "pos20": 0.65,
+        "alignment": 3,
+        "box_high": 7.92,
+        "box_low": 6.46,
+        "box_width": 0.2260061919504644,
+        "up_touches": 8,
+        "down_touches": 8,
+        "box_valid": false,
+        "levels": [
+          [
+            7.65,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.92,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 1.8000000000000003,
+          "volume": -4.0,
+          "levels": 0.0
+        },
+        "tech": 77.8,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 67.8,
+        "market_regime": "偏弱",
+        "sector_name": "多元金融",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.9877,
+        "pb_pct": 0.9904,
+        "stored_pe": 0.8226,
+        "stored_pb": 0.8849,
+        "avg_pct": 0.98905,
+        "stored_avg": 0.85375,
+        "continuity": 8,
+        "div_yield": 3.866,
+        "ttm_cash": 0.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?",
+          "DIV-3"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600901/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.55；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.65)] / 复算 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.65)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-3']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 50.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 8 年 / TTM 3.9164%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.9836 vs 库 0.8184"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600901",
+        "day": "2026-11-25",
+        "close": 7.66,
+        "ma": 7.6530000000000005,
+        "slope": 0.0036862066671102672,
+        "pos20": 0.55,
+        "alignment": 2,
+        "box_high": 7.92,
+        "box_low": 6.46,
+        "box_width": 0.2260061919504644,
+        "up_touches": 9,
+        "down_touches": 7,
+        "box_valid": false,
+        "levels": [
+          [
+            7.65,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.92,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 12.0,
+          "alignment": 2.0,
+          "position": 0.6000000000000005,
+          "volume": -4.0,
+          "levels": 0.0
+        },
+        "tech": 60.6,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 50.6,
+        "market_regime": "偏弱",
+        "sector_name": "多元金融",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.9836,
+        "pb_pct": 0.9877,
+        "stored_pe": 0.8184,
+        "stored_pb": 0.875,
+        "avg_pct": 0.98565,
+        "stored_avg": 0.8467,
+        "continuity": 8,
+        "div_yield": 3.9164,
+        "ttm_cash": 0.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?",
+          "DIV-3"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "600901/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=1.00；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.67)] / 复算 [('invalid', 6.33), ('resistance', 7.92), ('support', 6.46), ('support', 7.67)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-3']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 72.00（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 8 年 / TTM 3.8023%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.9973 vs 库 0.8303"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "600901",
+        "day": "2026-11-26",
+        "close": 7.89,
+        "ma": 7.669499999999999,
+        "slope": 0.003152109131845567,
+        "pos20": 1.0,
+        "alignment": 2,
+        "box_high": 7.92,
+        "box_low": 6.46,
+        "box_width": 0.2260061919504644,
+        "up_touches": 10,
+        "down_touches": 6,
+        "box_valid": false,
+        "levels": [
+          [
+            7.67,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.92,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 2.0,
+          "position": 6.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 82.0,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": -2.0,
+        "total": 72.0,
+        "market_regime": "偏弱",
+        "sector_name": "多元金融",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.9973,
+        "pb_pct": 1.0,
+        "stored_pe": 0.8303,
+        "stored_pb": 0.8967,
+        "avg_pct": 0.99865,
+        "stored_avg": 0.8635,
+        "continuity": 8,
+        "div_yield": 3.8023,
+        "ttm_cash": 0.3,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?",
+          "DIV-3"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601009/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=1.00；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.15), ('resistance', 13.37), ('support', 11.38), ('support', 12.52)] / 复算 [('invalid', 11.15), ('resistance', 13.37), ('support', 11.38), ('support', 12.52)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 81.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 3.9637%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.9876 vs 库 0.9095"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601009",
+        "day": "2026-11-20",
+        "close": 13.35,
+        "ma": 12.516,
+        "slope": 0.00638139995053176,
+        "pos20": 1.0,
+        "alignment": 3,
+        "box_high": 13.37,
+        "box_low": 11.38,
+        "box_width": 0.17486818980667823,
+        "up_touches": 5,
+        "down_touches": 10,
+        "box_valid": false,
+        "levels": [
+          [
+            12.52,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            11.38,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            13.37,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.15,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 6.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 86.0,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 81.6,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.9876,
+        "pb_pct": 0.9766,
+        "stored_pe": 0.9095,
+        "stored_pb": 0.4489,
+        "avg_pct": 0.9821,
+        "stored_avg": 0.6792,
+        "continuity": 10,
+        "div_yield": 3.9637,
+        "ttm_cash": 0.52915,
+        "fund_hits": 0,
+        "risks": [
+          "DIV-2?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601009/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=1.00；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.15), ('resistance', 13.44), ('support', 11.38), ('support', 12.6)] / 复算 [('invalid', 11.15), ('resistance', 13.44), ('support', 11.38), ('support', 12.6)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 85.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 1.6613%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.9904 vs 库 0.9146"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601009",
+        "day": "2026-11-23",
+        "close": 13.42,
+        "ma": 12.5995,
+        "slope": 0.006837396371993778,
+        "pos20": 1.0,
+        "alignment": 3,
+        "box_high": 13.44,
+        "box_low": 11.38,
+        "box_width": 0.18101933216168706,
+        "up_touches": 5,
+        "down_touches": 10,
+        "box_valid": false,
+        "levels": [
+          [
+            12.6,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            11.38,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            13.44,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.15,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 6.0,
+          "volume": 4.0,
+          "levels": 0.0
+        },
+        "tech": 90.0,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 85.6,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.9904,
+        "pb_pct": 0.9781,
+        "stored_pe": 0.9146,
+        "stored_pb": 0.4538,
+        "avg_pct": 0.98425,
+        "stored_avg": 0.6841999999999999,
+        "continuity": 10,
+        "div_yield": 1.6613,
+        "ttm_cash": 0.22295,
+        "fund_hits": 0,
+        "risks": [
+          "DIV-2?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601009/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=1.00；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.15), ('resistance', 13.5), ('support', 11.38), ('support', 12.67)] / 复算 [('invalid', 11.15), ('resistance', 13.5), ('support', 11.38), ('support', 12.67)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['DIV-2']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 81.60（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 1.6515%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.9918 vs 库 0.9193"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601009",
+        "day": "2026-11-24",
+        "close": 13.5,
+        "ma": 12.6735,
+        "slope": 0.006855184233076292,
+        "pos20": 1.0,
+        "alignment": 3,
+        "box_high": 13.5,
+        "box_low": 11.38,
+        "box_width": 0.18629173989455178,
+        "up_touches": 5,
+        "down_touches": 10,
+        "box_valid": false,
+        "levels": [
+          [
+            12.67,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            11.38,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            13.5,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.15,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 6.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 86.0,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 81.6,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.9918,
+        "pb_pct": 0.9822,
+        "stored_pe": 0.9193,
+        "stored_pb": 0.4657,
+        "avg_pct": 0.987,
+        "stored_avg": 0.6925,
+        "continuity": 10,
+        "div_yield": 1.6515,
+        "ttm_cash": 0.22295,
+        "fund_hits": 0,
+        "risks": [
+          "DIV-2?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601009/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.65；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.15), ('resistance', 13.5), ('support', 11.38), ('support', 12.73)] / 复算 [('invalid', 11.15), ('resistance', 13.5), ('support', 11.38), ('support', 12.73)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 77.40（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 4.2498%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.9508 vs 库 0.8697"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601009",
+        "day": "2026-11-25",
+        "close": 13.04,
+        "ma": 12.730500000000001,
+        "slope": 0.0064042803291313915,
+        "pos20": 0.65,
+        "alignment": 3,
+        "box_high": 13.5,
+        "box_low": 11.38,
+        "box_width": 0.18629173989455178,
+        "up_touches": 6,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            12.73,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            11.38,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            13.5,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.15,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 1.8000000000000003,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 81.8,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 77.4,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.9508,
+        "pb_pct": 0.9398,
+        "stored_pe": 0.8697,
+        "stored_pb": 0.4149,
+        "avg_pct": 0.9453,
+        "stored_avg": 0.6423,
+        "continuity": 10,
+        "div_yield": 4.2498,
+        "ttm_cash": 0.55417,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601009/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S1 / 复算 S1"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 偏强 / 复算 偏强"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.90；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 11.15), ('resistance', 13.5), ('support', 11.38), ('support', 12.78)] / 复算 [('invalid', 11.15), ('resistance', 13.5), ('support', 11.38), ('support', 12.78)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 80.40（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 10 年 / TTM 4.1356%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.9877 vs 库 0.9124"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "等待买点 ∈ S1 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601009",
+        "day": "2026-11-26",
+        "close": 13.4,
+        "ma": 12.7825,
+        "slope": 0.005853933489008779,
+        "pos20": 0.9,
+        "alignment": 3,
+        "box_high": 13.5,
+        "box_low": 11.38,
+        "box_width": 0.18629173989455178,
+        "up_touches": 7,
+        "down_touches": 8,
+        "box_valid": false,
+        "levels": [
+          [
+            12.78,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            11.38,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            13.5,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            11.15,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S1",
+        "trend": "偏强",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 12.0,
+          "alignment": 6.0,
+          "position": 4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 84.8,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 80.4,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.9877,
+        "pb_pct": 0.9754,
+        "stored_pe": 0.9124,
+        "stored_pb": 0.4527,
+        "avg_pct": 0.98155,
+        "stored_avg": 0.68255,
+        "continuity": 10,
+        "div_yield": 4.1356,
+        "ttm_cash": 0.55417,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601077/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.75；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.44), ('support', 6.46), ('support', 7.23)] / 复算 [('invalid', 6.33), ('resistance', 7.44), ('support', 6.46), ('support', 7.23)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 74.30（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 6 年 / TTM 4.4021%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.7665 vs 库 0.8412"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601077",
+        "day": "2026-11-20",
+        "close": 7.29,
+        "ma": 7.233499999999999,
+        "slope": 0.0019261637239165316,
+        "pos20": 0.75,
+        "alignment": 3,
+        "box_high": 7.44,
+        "box_low": 6.46,
+        "box_width": 0.15170278637770904,
+        "up_touches": 11,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            7.23,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.44,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 7.704654895666126,
+          "alignment": 6.0,
+          "position": 3.0,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 78.70465489566612,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 74.3,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.7665,
+        "pb_pct": 0.7555,
+        "stored_pe": 0.8412,
+        "stored_pb": 0.7513,
+        "avg_pct": 0.7609999999999999,
+        "stored_avg": 0.7962499999999999,
+        "continuity": 6,
+        "div_yield": 4.4021,
+        "ttm_cash": 0.32091,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601077/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.45；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.23), ('resistance', 7.44), ('support', 6.46)] / 复算 [('invalid', 6.33), ('resistance', 7.23), ('resistance', 7.44), ('support', 6.46)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 52.63（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 6 年 / TTM 4.4447%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.7257 vs 库 0.8156"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601077",
+        "day": "2026-11-23",
+        "close": 7.22,
+        "ma": 7.2315,
+        "slope": 0.0014064893468876073,
+        "pos20": 0.45,
+        "alignment": 2,
+        "box_high": 7.44,
+        "box_low": 6.46,
+        "box_width": 0.15170278637770904,
+        "up_touches": 12,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.23,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            7.44,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 5.625957387550429,
+          "alignment": 2.0,
+          "position": -0.5999999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 57.02595738755043,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 52.63,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.7257,
+        "pb_pct": 0.7229,
+        "stored_pe": 0.8156,
+        "stored_pb": 0.7369,
+        "avg_pct": 0.7242999999999999,
+        "stored_avg": 0.77625,
+        "continuity": 6,
+        "div_yield": 4.4447,
+        "ttm_cash": 0.32091,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601077/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.55；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.44), ('support', 6.46), ('support', 7.23)] / 复算 [('invalid', 6.33), ('resistance', 7.44), ('support', 6.46), ('support', 7.23)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 52.03（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 6 年 / TTM 4.4263%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.7479 vs 库 0.8286"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601077",
+        "day": "2026-11-24",
+        "close": 7.25,
+        "ma": 7.2315,
+        "slope": 0.0009587328053355435,
+        "pos20": 0.55,
+        "alignment": 2,
+        "box_high": 7.44,
+        "box_low": 6.46,
+        "box_width": 0.15170278637770904,
+        "up_touches": 12,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            7.23,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.44,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 3.8349312213421736,
+          "alignment": 2.0,
+          "position": 0.6000000000000005,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 56.434931221342175,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 52.03,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.7479,
+        "pb_pct": 0.7356,
+        "stored_pe": 0.8286,
+        "stored_pb": 0.7429,
+        "avg_pct": 0.74175,
+        "stored_avg": 0.78575,
+        "continuity": 6,
+        "div_yield": 4.4263,
+        "ttm_cash": 0.32091,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601077/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.40；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.23), ('resistance', 7.44), ('support', 6.46)] / 复算 [('invalid', 6.33), ('resistance', 7.23), ('resistance', 7.44), ('support', 6.46)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 48.78（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 6 年 / TTM 4.4509%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.7168 vs 库 0.8094"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601077",
+        "day": "2026-11-25",
+        "close": 7.21,
+        "ma": 7.2345,
+        "slope": 0.0005961458477748654,
+        "pos20": 0.4,
+        "alignment": 2,
+        "box_high": 7.44,
+        "box_low": 6.46,
+        "box_width": 0.15170278637770904,
+        "up_touches": 12,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.23,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            7.44,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": 0.0,
+          "slope": 2.3845833910994614,
+          "alignment": 2.0,
+          "position": -1.1999999999999997,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 53.18458339109946,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 48.78,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.7168,
+        "pb_pct": 0.7141,
+        "stored_pe": 0.8094,
+        "stored_pb": 0.7331,
+        "avg_pct": 0.7154499999999999,
+        "stored_avg": 0.77125,
+        "continuity": 6,
+        "div_yield": 4.4509,
+        "ttm_cash": 0.32091,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "601077/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 高位 / 复算 高位（pos20=0.85；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 6.33), ('resistance', 7.44), ('support', 6.46), ('support', 7.24)] / 复算 [('invalid', 6.33), ('resistance', 7.44), ('support', 6.46), ('support', 7.24)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 65.07（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 6 年 / TTM 4.396%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.7678 vs 库 0.8433"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏强"
+        }
+      ],
+      "rc": {
+        "code": "601077",
+        "day": "2026-11-26",
+        "close": 7.3,
+        "ma": 7.236,
+        "slope": 0.00031836113225825884,
+        "pos20": 0.85,
+        "alignment": 2,
+        "box_high": 7.44,
+        "box_low": 6.46,
+        "box_width": 0.15170278637770904,
+        "up_touches": 13,
+        "down_touches": 9,
+        "box_valid": false,
+        "levels": [
+          [
+            7.24,
+            "support",
+            "MA20 折算"
+          ],
+          [
+            6.46,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            7.44,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            6.33,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "高位",
+        "parts": {
+          "base": 50.0,
+          "ma": 12.0,
+          "slope": 1.2734445290330354,
+          "alignment": 2.0,
+          "position": 4.199999999999999,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 69.47344452903303,
+        "market_adj": -4.4,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 0.0,
+        "total": 65.07,
+        "market_regime": "偏弱",
+        "sector_name": "银行",
+        "sector_strength": "偏强",
+        "pe_pct": 0.7678,
+        "pb_pct": 0.7596,
+        "stored_pe": 0.8433,
+        "stored_pb": 0.7531,
+        "avg_pct": 0.7637,
+        "stored_avg": 0.7982,
+        "continuity": 6,
+        "div_yield": 4.396,
+        "ttm_cash": 0.32091,
+        "fund_hits": 0,
+        "risks": [],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "603444/2026-11-20",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 294.1), ('resistance', 337.39), ('resistance', 409.73), ('support', 300.1)] / 复算 [('invalid', 294.1), ('resistance', 337.39), ('resistance', 409.73), ('support', 300.1)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 18.29（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 9 年 / TTM 9.0832%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 729 行 2023-11-17~2026-11-20；复算 PE 0.0192 vs 库 0.007"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "603444",
+        "day": "2026-11-20",
+        "close": 319.27,
+        "ma": 337.3915,
+        "slope": -0.0005765928710542168,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 409.73,
+        "box_low": 300.1,
+        "box_width": 0.36531156281239585,
+        "up_touches": 4,
+        "down_touches": 1,
+        "box_valid": false,
+        "levels": [
+          [
+            300.1,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            337.39,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            409.73,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            294.1,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -2.3063714842168674,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 24.293628515783134,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 18.29,
+        "market_regime": "偏弱",
+        "sector_name": "游戏",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0192,
+        "pb_pct": 0.4931,
+        "stored_pe": 0.007,
+        "stored_pb": 0.2386,
+        "avg_pct": 0.25615,
+        "stored_avg": 0.1228,
+        "continuity": 9,
+        "div_yield": 9.0832,
+        "ttm_cash": 29.0,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "603444/2026-11-23",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.10；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 294.1), ('resistance', 337.01), ('resistance', 409.73), ('support', 300.1)] / 复算 [('invalid', 294.1), ('resistance', 337.01), ('resistance', 409.73), ('support', 300.1)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 18.61（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 9 年 / TTM 8.944%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 730 行 2023-11-17~2026-11-23；复算 PE 0.0357 vs 库 0.013"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "603444",
+        "day": "2026-11-23",
+        "close": 324.24,
+        "ma": 337.0085,
+        "slope": -0.0006474358405574192,
+        "pos20": 0.1,
+        "alignment": 0,
+        "box_high": 409.73,
+        "box_low": 300.1,
+        "box_width": 0.36531156281239585,
+        "up_touches": 4,
+        "down_touches": 1,
+        "box_valid": false,
+        "levels": [
+          [
+            300.1,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            337.01,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            409.73,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            294.1,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -2.5897433622296764,
+          "alignment": -6.0,
+          "position": -4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 24.610256637770323,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 18.61,
+        "market_regime": "偏弱",
+        "sector_name": "游戏",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0357,
+        "pb_pct": 0.5171,
+        "stored_pe": 0.013,
+        "stored_pb": 0.252,
+        "avg_pct": 0.2764,
+        "stored_avg": 0.1325,
+        "continuity": 9,
+        "div_yield": 8.944,
+        "ttm_cash": 29.0,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "603444/2026-11-24",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.10；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 294.1), ('resistance', 336.67), ('resistance', 409.73), ('support', 300.1)] / 复算 [('invalid', 294.1), ('resistance', 336.67), ('resistance', 409.73), ('support', 300.1)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 19.00（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 9 年 / TTM 9.011%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 731 行 2023-11-17~2026-11-24；复算 PE 0.0274 vs 库 0.0102"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "603444",
+        "day": "2026-11-24",
+        "close": 321.83,
+        "ma": 336.6655,
+        "slope": -0.0005491828165613993,
+        "pos20": 0.1,
+        "alignment": 0,
+        "box_high": 409.73,
+        "box_low": 300.1,
+        "box_width": 0.36531156281239585,
+        "up_touches": 4,
+        "down_touches": 1,
+        "box_valid": false,
+        "levels": [
+          [
+            300.1,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            336.67,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            409.73,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            294.1,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -2.196731266245597,
+          "alignment": -6.0,
+          "position": -4.800000000000001,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 25.003268733754403,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 19.0,
+        "market_regime": "偏弱",
+        "sector_name": "游戏",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0274,
+        "pb_pct": 0.5055,
+        "stored_pe": 0.0102,
+        "stored_pb": 0.2463,
+        "avg_pct": 0.26644999999999996,
+        "stored_avg": 0.12825,
+        "continuity": 9,
+        "div_yield": 9.011,
+        "ttm_cash": 29.0,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "603444/2026-11-25",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 294.1), ('resistance', 336.13), ('resistance', 409.73), ('support', 300.1)] / 复算 [('invalid', 294.1), ('resistance', 336.13), ('resistance', 409.73), ('support', 300.1)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 []；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 17.82（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 9 年 / TTM 9.148%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 732 行 2023-11-17~2026-11-25；复算 PE 0.0164 vs 库 0.006"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "603444",
+        "day": "2026-11-25",
+        "close": 317.01,
+        "ma": 336.131,
+        "slope": -0.0006961058982226975,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 409.73,
+        "box_low": 300.1,
+        "box_width": 0.36531156281239585,
+        "up_touches": 4,
+        "down_touches": 1,
+        "box_valid": false,
+        "levels": [
+          [
+            300.1,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            336.13,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            409.73,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            294.1,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -2.78442359289079,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 23.81557640710921,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 17.82,
+        "market_regime": "偏弱",
+        "sector_name": "游戏",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0164,
+        "pb_pct": 0.4843,
+        "stored_pe": 0.006,
+        "stored_pb": 0.2323,
+        "avg_pct": 0.25035,
+        "stored_avg": 0.11915,
+        "continuity": 9,
+        "div_yield": 9.148,
+        "ttm_cash": 29.0,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    },
+    {
+      "card": "603444/2026-11-26",
+      "checks": [
+        {
+          "item": "①阶段",
+          "status": "ok",
+          "detail": "卡 S5 / 复算 S5"
+        },
+        {
+          "item": "②趋势",
+          "status": "ok",
+          "detail": "卡 中性 / 复算 中性"
+        },
+        {
+          "item": "②位置",
+          "status": "ok",
+          "detail": "卡 低位 / 复算 低位（pos20=0.05；仅二元，四类不可验）"
+        },
+        {
+          "item": "③价位",
+          "status": "ok",
+          "detail": "卡 [('invalid', 294.1), ('resistance', 335.06), ('resistance', 409.73), ('support', 300.1)] / 复算 [('invalid', 294.1), ('resistance', 335.06), ('resistance', 409.73), ('support', 300.1)]"
+        },
+        {
+          "item": "④计划机械项",
+          "status": "ok",
+          "detail": "股数整百 / 有效期 / 失效条件 / 金额自洽 / 占比自洽 / 不越档位"
+        },
+        {
+          "item": "⑤风险机械项",
+          "status": "ok",
+          "detail": "卡 ['SEC-1']；等级枚举 / 触发依据 / SEC-2 / DIV-3 复算"
+        },
+        {
+          "item": "⑥评分拆解",
+          "status": "ok",
+          "detail": "分项和 / 五维和 / 复算总分 14.88（分项按 0.05 显示精度比对）"
+        },
+        {
+          "item": "⑦分红",
+          "status": "ok",
+          "detail": "连续 9 年 / TTM 9.2788%（仅核库内事件，与公告一致性需人工）"
+        },
+        {
+          "item": "⑧估值样本",
+          "status": "ok",
+          "detail": "样本 733 行 2023-11-17~2026-11-26；复算 PE 0.0096 vs 库 0.0032"
+        },
+        {
+          "item": "⑨建议↔阶段",
+          "status": "ok",
+          "detail": "观望 ∈ S5 允许集"
+        },
+        {
+          "item": "⑩大盘/板块档位",
+          "status": "ok",
+          "detail": "大盘 偏弱 / 板块 偏弱"
+        }
+      ],
+      "rc": {
+        "code": "603444",
+        "day": "2026-11-26",
+        "close": 312.54,
+        "ma": 335.0585,
+        "slope": -0.0014303408875402993,
+        "pos20": 0.05,
+        "alignment": 0,
+        "box_high": 409.73,
+        "box_low": 300.1,
+        "box_width": 0.36531156281239585,
+        "up_touches": 4,
+        "down_touches": 1,
+        "box_valid": false,
+        "levels": [
+          [
+            300.1,
+            "support",
+            "近 N 日最低"
+          ],
+          [
+            335.06,
+            "resistance",
+            "MA20 折算"
+          ],
+          [
+            409.73,
+            "resistance",
+            "近 N 日最高"
+          ],
+          [
+            294.1,
+            "invalid",
+            "容差"
+          ]
+        ],
+        "stage": "S5",
+        "trend": "中性",
+        "pos_tag": "低位",
+        "parts": {
+          "base": 50.0,
+          "ma": -12.0,
+          "slope": -5.721363550161197,
+          "alignment": -6.0,
+          "position": -5.4,
+          "volume": 0.0,
+          "levels": 0.0
+        },
+        "tech": 20.8786364498388,
+        "market_adj": -8.0,
+        "fund_adj": -0.0,
+        "div_adj": 0.0,
+        "val_adj": 2.0,
+        "total": 14.88,
+        "market_regime": "偏弱",
+        "sector_name": "游戏",
+        "sector_strength": "偏弱",
+        "pe_pct": 0.0096,
+        "pb_pct": 0.4699,
+        "stored_pe": 0.0032,
+        "stored_pb": 0.2215,
+        "avg_pct": 0.23975,
+        "stored_avg": 0.11235,
+        "continuity": 9,
+        "div_yield": 9.2788,
+        "ttm_cash": 29.0,
+        "fund_hits": 0,
+        "risks": [
+          "SEC-1?"
+        ],
+        "bars_used": 260
+      }
+    }
+  ]
+}
