@@ -2,10 +2,12 @@
 """生成 §9.2 纸面回看的**可勾选 HTML 验收表**（Markdown 打不了勾，所以单独出 HTML）。
 
 分工原则：
-- **脚本已核验**的项（阶段/趋势/位置/价位/评分/分红/风险机械项/计划机械项/建议↔阶段/
-  大盘板块档位，共 11 项 × 50 张 = 550 格）→ 表里只显示结论，不占用人工；
-- **必须人眼看图**的项才留 checkbox：阶段是否对得上真实盘面、价位是否是真实支撑/阻力、
-  风险有无漏标/夸大、分红是否与公告一致、估值极端值解释。
+- **脚本已核验**的项（11 项 × 50 张 = 550 格）→ 表里只显示结论，不占用人工；
+- **必须人眼判断**的项才留 checkbox，并且**每项都配它真正需要的载体**：
+  - 阶段 / 关键价位 / 风险 → 配 **K 线图**（MA5/10/20 + 箱体 + support/resistance/invalid + 成交量）；
+  - 估值极端值 → 配 **PE/PB 分位历史序列图**（这条要看的是序列，不是 K 线）；
+  - 分红与公告一致 → 配 **除权事件明细表**（要对的是年报公告，也不是看图）。
+  这一步是用户反馈「缺乏图表，无法人眼看图做出判断」后的修正：在此之前第 2 部分只有数字。
 - 勾选状态存 localStorage，可导出 JSON。
 
 用法::
@@ -16,14 +18,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT, ROOT / "scripts"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import assistant_paper_charts as charts  # noqa: E402 - 同目录脚本
+from assistant_paper_autocheck import Raw, recompute  # noqa: E402 - 复用独立复算，避免两套口径
 
 CARDS = Path("deliverables/paper-review-batch-20261202/cards")
 OUT = Path("deliverables/paper-acceptance-20261203/§9.2人工验收表.html")
 AUTO = Path("deliverables/paper-acceptance-20261203/自动核验结果.json")
 
-#: 7 张代表卡（覆盖 S1-S5 + 严重/无风险 + 有/无计划 + 试探仓），选卡理由
+#: 7 张代表卡（覆盖 S1-S5 + 严重/无风险 + 有/无计划 + 试探仓）
 PICKS = [
     ("000423", "2026-11-23", "S1 上升 · 3 分支买入计划（买入侧最完整）"),
     ("000538", "2026-11-24", "S2 高位震荡（全批仅 2 张）"),
@@ -34,30 +46,37 @@ PICKS = [
     ("600901", "2026-11-20", "观望且条件计划为空（P-4 口径分歧样本）"),
 ]
 
-#: 需要人眼看图的项（脚本无法判定）
+#: 需要人工判断的项。``fill`` 说明本项额外要渲染什么载体
 MANUAL = [
-    ("m1", "阶段与肉眼判断一致",
-     "对照 2026-09～11 日线，按 §5.14 口径自判阶段，须与卡片一致。不一致要能指出是哪个判据"
-     "（MA20 / 斜率 / 箱体 / pos20）不同。",
-     "脚本已核「卡片阶段 = 独立复算阶段」50/50；这一项验的是**复算结果是否对得上真实盘面**。"),
+    ("m1", "阶段与肉眼判断一致（S1–S5）",
+     "看下方 K 线：按 §5.14 口径自判阶段——MA20 方向（斜率）、价格在 MA20 上下、"
+     "箱体是否成立、pos20 位置。须与卡片一致；不一致要能指出是哪个判据不同。",
+     "脚本已核「卡片阶段 = 独立复算阶段」50/50；这一项验的是**复算结果对不对得上图上形态**。",
+     "kline"),
     ("m2", "关键价位是真实支撑/阻力",
-     "support / resistance / invalid 要对得上图上可见的 MA20、近 60 日高低、箱体上下沿；"
-     "误差应在容差内（MA20 折算 0.5%、前高前低 2%）。",
-     "脚本已核「价位数值 = 由原始 K 线重算」50/50；这一项验的是**这些价位在图上是否真的是支撑/阻力**。"),
+     "看 K 线里的虚线：support（蓝）应落在图上可见的低点/MA20，resistance（橙）应落在前高，"
+     "invalid（红）应在支撑下方。若某条线穿在图上明显不是支撑/阻力的位置，判不通过。",
+     "脚本已核「价位数值 = 由原始 K 线重算」50/50；这一项验的是**这些价位在图上是否真的成立**。",
+     "kline"),
     ("m3", "风险无夸大 / 无漏项",
-     "每条描述能在数据里找到触发依据；同一情形不重复计；**肉眼可见的风险未被漏标**。",
+     "看 K 线形态 + 下方风险表：图上明显的风险（破位、连阴、箱体下沿失守）是否已标；"
+     "已标的信号是否在图上找得到依据。",
      "脚本已核「等级枚举 / 触发依据非空 / SEC-2 与 DIV-3 触发条件」50/50；"
-     "「漏标」只能靠人眼看图与公告。"),
+     "「漏标」只能靠人眼看图。",
+     "risk"),
     ("m4", "分红与公告一致",
-     "连续年数、TTM 股息率与最近年报/公告一致；TTM 口径差异须在卡外注明，不得直接判错。",
+     "看展开里的除权明细：拿「每 10 股派 X 元」与最近年报/交易所公告核对。"
+     "TTM 口径差异须在卡外注明，不得直接判错。**这不是看图项**，要给的是这张表。",
      "脚本已核「连续年数 / TTM 股息率 = 由除权事件重算」50/50；"
-     "**库内事件是否与真实公告一致**需要外部核对。"),
+     "**库内事件是否等于真实公告**只能人工对比。",
+     "dividend"),
     ("m5", "估值极端值可解释",
-     "卡片给出样本行数与区间；极端值（≤0.05 或 ≥0.95）要能解释是真实历史极值还是样本不足。",
-     "脚本已核「样本行数 ≥ 500」50/50；**分位口径本身不可复算**（见下方 ⚠ 说明）。"),
+     "看展开里的 PE/PB 分位序列图（橙虚线为 0.2/0.8 边界）：分位若处在 ≤0.05 或 ≥0.95 的极端区，"
+     "要能解释是「真实历史极值」还是「样本不足」。**这项看的是序列，不是 K 线。**",
+     "脚本已核「样本行数 ≥ 500」50/50；分位数值本身**不可复算**（见顶部 ⚠ 说明）。",
+     "pctile"),
 ]
 
-#: 脚本已核验的项（展示结论，不需人工）
 AUTO_ITEMS = [
     ("①阶段", "卡片阶段 = 独立复算阶段"),
     ("②趋势", "趋势三档 = 独立复算"),
@@ -72,7 +91,6 @@ AUTO_ITEMS = [
     ("⑩大盘/板块档位", "大盘 2×2 与板块三档 = 独立复算"),
 ]
 
-#: 需用户裁决的口径（不是验收，是决策）
 DECISIONS = [
     ("P-1", "轻档目标占比实际取 10.0%，需求写「轻 &lt;10%」——10% 并不小于 10%",
      "engine/plan.py:377-383 用 tier_light_max 作目标占比；presets.py 该项 standard=0.1",
@@ -106,7 +124,94 @@ def load_auto() -> dict[str, Any]:
     return json.loads(AUTO.read_text(encoding="utf-8"))
 
 
-def build(auto: dict[str, Any]) -> str:
+# ---------------------------------------------------------------------------
+# 逐卡素材（图 + 判据表 + 风险表 + 分红表）
+# ---------------------------------------------------------------------------
+def card_visuals(raw: Raw, code: str, day: str, card_text: str) -> dict[str, Any]:
+    rc = recompute(raw, code, day)
+    bars = raw.bars(code, day)[-120:]
+    val_all = raw.valuation(code, day)
+    val_rows = val_all[-260:]
+
+    title = f"{code} · {day} · 日 K（最近 {len(bars)} 根）· 收盘 {rc['close']:.2f}"
+    kline = charts.kline_svg(
+        bars,
+        levels=rc["levels"],
+        box=dict(high=rc["box_high"], low=rc["box_low"], valid=rc["box_valid"]),
+        show=120,
+        title=title,
+    )
+    pctile = charts.pctile_svg(
+        [(r[0], r[3], r[4]) for r in val_rows],
+        title=f"{code} · PE/PB 分位序列（库内共 {len(val_all)} 行）",
+    )
+    div_rows = raw.con.execute(
+        "select ex_date, cash_per_share, plan from assistant_dividend_event "
+        "where code=? order by ex_date asc", (code,)
+    ).fetchall()
+    div_table = charts.dividend_table(div_rows, day=day)
+
+    ma5 = sum(b[4] for b in bars[-5:]) / 5
+    ma10 = sum(b[4] for b in bars[-10:]) / 10
+    div_yield_txt = rc["div_yield"] if rc["div_yield"] is not None else "—"
+    slope_word = "向上" if rc["slope"] > 0.003 else ("向下" if rc["slope"] < -0.003 else "走平")
+    facts = [
+        ("收盘", f"{rc['close']:.2f}", "卡片当日收盘"),
+        ("MA5 / MA10 / MA20", f"{ma5:.2f} / {ma10:.2f} / {rc['ma']:.2f}", "图上三条均线末端值"),
+        ("MA20 斜率", f"{rc['slope']:+.4f}", f"θ=±0.003 → {slope_word}"),
+        ("均线排列", f"{rc['alignment']}/3", "MA5>MA10、MA10>MA20、MA5>MA20 成立条数"),
+        ("pos20", f"{rc['pos20']:.2f}", "近 20 日收盘分位；≥0.5 记高位"),
+        ("箱体", f"{rc['box_low']:.2f} ~ {rc['box_high']:.2f}（宽 {rc['box_width']:.2%}）",
+         f"{'成立' if rc['box_valid'] else '不成立'}；上沿碰 {rc['up_touches']} 次 / "
+         f"下沿碰 {rc['down_touches']} 次；宽度上限 15%"),
+        ("复算阶段 / 趋势", f"{rc['stage']} / {rc['trend']}", "独立复算结果，应与卡片一致"),
+        ("技术面分", f"{rc['tech']:.2f}", "7 分项之和（base 50 ± ma12/slope12/align6/pos6/vol4/lvl4）"),
+        ("大盘 / 板块", f"{rc['market_regime'] or '—'} / {rc['sector_strength'] or '—'}",
+         f"板块 {rc['sector_name'] or '未映射'}；合计调整 {rc['market_adj']:+.2f}"),
+        ("分红", f"连续 {rc['continuity']} 年 · TTM 股息率 {div_yield_txt}",
+         "由除权事件独立重算；与公告一致性须对下表"),
+        ("估值样本", f"{len(val_all)} 行",
+         f"库内 PE 分位 {rc['stored_pe']} / 3 年样本重算 {rc['pe_pct']}（口径差异见顶部说明）"),
+        ("复算总分", f"{rc['total']:.2f}", "五维合计，应与卡片总分一致"),
+    ]
+    risk_rows = ""
+    risk_m = re.search(r"## 5\. 风险\n(.*?)## 6\.", card_text, re.S)
+    if risk_m:
+        body = [ln for ln in risk_m.group(1).splitlines() if ln.startswith("|")]
+        if len(body) > 2:
+            risk_rows = ('<table class="mini"><thead><tr><th>等级</th><th>代码</th>'
+                         '<th>触发依据</th><th>动作</th><th>改档</th></tr></thead><tbody>')
+            for ln in body[2:]:
+                cells = [c.strip() for c in ln.strip("|").split("|")]
+                if len(cells) < 5:
+                    continue
+                cls = "bad" if cells[0] == "严重" else ("warn" if cells[0] == "警示" else "")
+                # 卡片列序：等级 | 代码 | 描述 | 动作 | 影响建议(是/否=是否改档)
+                risk_rows += (f'<tr><td class="{cls}">{charts._e(cells[0])}</td>'
+                              f'<td><code>{charts._e(cells[1])}</code></td>'
+                              f'<td>{charts._e(cells[2])}</td>'
+                              f'<td>{charts._e(cells[3])}</td>'
+                              f'<td class="num">{charts._e(cells[4])}</td></tr>')
+            risk_rows += "</tbody></table>"
+    if not risk_rows:
+        risk_rows = '<div class="empty">本卡无风险信号（空 ≠ 已核查无风险，见 P-5 样本覆盖说明）</div>'
+
+    return dict(rc=rc, kline=kline, pctile=pctile, div=div_table,
+                facts=charts.facts_table(facts), risks=risk_rows)
+
+
+def _manual_item(cid: str, mid: str, name: str, crit: str, note: str) -> str:
+    return f"""
+      <div class="item">
+        <label class="row"><input type="checkbox" data-k="{cid}:{mid}">
+          <span class="name">{charts._e(name)}</span></label>
+        <div class="crit">{crit}</div>
+        <div class="note">ℹ️ {note}</div>
+        <input type="text" class="memo" data-m="{cid}:{mid}" placeholder="不通过时写明现象（可留空）">
+      </div>"""
+
+
+def build(auto: dict[str, Any], visuals: dict[str, dict[str, Any]]) -> str:
     stats = auto.get("item_stats", {})
     mismatches = auto.get("mismatches", [])
     total_ok = sum(v.get("ok", 0) for v in stats.values())
@@ -115,33 +220,12 @@ def build(auto: dict[str, Any]) -> str:
     auto_rows = ""
     for key, desc in AUTO_ITEMS:
         s = stats.get(key, {})
-        ok = s.get("ok", 0)
-        bad = s.get("mismatch", 0)
+        ok, bad = s.get("ok", 0), s.get("mismatch", 0)
         cls = "ok" if bad == 0 else "bad"
         mark = "✅" if bad == 0 else "❌"
-        auto_rows += (
-            f"<tr><td>{key}</td><td>{desc}</td>"
-            f"<td class='num {cls}'>{mark} {ok}/50</td>"
-            f"<td class='num'>{bad}</td></tr>\n"
-        )
-
-    manual_rows = ""
-    for mid, name, crit, note in MANUAL:
-        manual_rows += f"""
-        <div class="card">
-          <label class="row"><input type="checkbox" data-k="{mid}">
-            <span class="name">{name}</span></label>
-          <div class="crit">{crit}</div>
-          <div class="note">ℹ️ {note}</div>
-          <input type="text" class="memo" data-m="{mid}" placeholder="不一致时写明现象（可留空）">
-        </div>"""
-
-    pick_rows = ""
-    for code, day, why in PICKS:
-        pick_rows += (
-            f"<tr><td><a href='../paper-review-batch-20261202/cards/{code}-{day}.md'>"
-            f"<code>{code}</code> {day}</a></td><td>{why}</td></tr>\n"
-        )
+        auto_rows += (f"<tr><td>{key}</td><td>{desc}</td>"
+                      f"<td class='num {cls}'>{mark} {ok}/50</td>"
+                      f"<td class='num'>{bad}</td></tr>\n")
 
     dec_rows = ""
     for pid, issue, evidence, question, impact in DECISIONS:
@@ -160,19 +244,46 @@ def build(auto: dict[str, Any]) -> str:
 
     mismatch_block = ""
     if mismatches:
-        rows = "".join(
-            f"<tr><td><code>{m['card']}</code></td><td>{m['item']}</td>"
-            f"<td>{m['detail']}</td></tr>\n" for m in mismatches
-        )
-        mismatch_block = f"""
-        <h2>❌ 自动核验发现的不一致</h2>
-        <table><thead><tr><th>卡</th><th>核验项</th><th>详情</th></tr></thead>
-        <tbody>{rows}</tbody></table>"""
+        rows = "".join(f"<tr><td><code>{m['card']}</code></td><td>{m['item']}</td>"
+                       f"<td>{m['detail']}</td></tr>\n" for m in mismatches)
+        mismatch_block = (f'<h2>❌ 自动核验发现的不一致</h2>'
+                          f'<table><thead><tr><th>卡</th><th>核验项</th><th>详情</th></tr></thead>'
+                          f'<tbody>{rows}</tbody></table>')
+
+    card_sections = []
+    for code, day, why in PICKS:
+        cid = f"{code}-{day}"
+        v = visuals[cid]
+        items = "".join(_manual_item(cid, mid, name, crit, note)
+                        for mid, name, crit, note, _fill in MANUAL)
+        card_sections.append(f"""
+      <div class="card">
+        <div class="name" style="font-size:14.5px">
+          <code>{code}</code> {day}
+          <span class="sub" style="font-weight:400"> — {why}</span>
+          <a href="../paper-review-batch-20261202/cards/{code}-{day}.md" class="lnk">原卡 →</a>
+        </div>
+        {v["kline"]}
+        <h4>判据（脚本独立复算，可对着图核）</h4>
+        {v["facts"]}
+        <h4>风险（卡片原文，m3 对照此表与图形）</h4>
+        {v["risks"]}
+        <details>
+          <summary>PE/PB 分位序列图 —— m5 看这个，不是 K 线</summary>
+          {v["pctile"]}
+        </details>
+        <details>
+          <summary>除权事件明细 —— m4 拿这个对公告</summary>
+          {v["div"]}
+        </details>
+        <h4>本卡逐项判断</h4>
+        {items}
+      </div>""")
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>§9.2 纸面回看 · 人工验收表</title>
+<title>§9.2 纸面回看 · 人工验收表（含图）</title>
 <style>
 :root{{--bg:#fafafa;--fg:#1a1a1a;--mut:#666;--line:#e0e0e0;--card:#fff;
 --ok:#0a7d33;--bad:#c62828;--warn:#b26a00;--accent:#1565c0}}
@@ -180,20 +291,29 @@ def build(auto: dict[str, Any]) -> str:
 body{{margin:0;padding:18px 22px;font:13px/1.6 -apple-system,"Segoe UI","PingFang SC",
 "Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg)}}
 h1{{font-size:19px;margin:0 0 4px}}
-h2{{font-size:15px;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}}
-h3{{font-size:13px;margin:12px 0 6px}}
+h2{{font-size:15px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}}
+h4{{font-size:12.5px;margin:12px 0 4px;color:#444}}
 p{{margin:6px 0}}
-.sub{{color:var(--mut);font-size:12px;margin:0 0 12px}}
+.sub{{color:var(--mut);font-size:12px}}
 table{{border-collapse:collapse;width:100%;background:var(--card);margin:8px 0;font-size:12.5px}}
 th,td{{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}}
 th{{background:#f0f0f0;font-weight:600}}
+table.mini{{font-size:12px;margin:4px 0 8px}}
 .num{{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}}
 .ok{{color:var(--ok);font-weight:600}}
 .bad{{color:var(--bad);font-weight:600}}
+.warn{{color:var(--warn);font-weight:600}}
 code{{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:12px}}
 a{{color:var(--accent)}}
+.lnk{{font-size:12px;margin-left:8px}}
+.chart{{width:100%;height:auto;display:block;background:var(--card);
+border:1px solid var(--line);border-radius:6px;margin:8px 0}}
+.ct{{font-size:11.5px;font-weight:600;fill:#333}}
+.ax{{font-size:9.5px;fill:#888}}
+.lg{{font-size:9.5px;fill:#666}}
+.lv{{font-size:9.5px;font-weight:600}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:6px;
-padding:10px 12px;margin:8px 0}}
+padding:10px 12px;margin:10px 0}}
 .card.dec{{border-left:3px solid var(--warn)}}
 .row{{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13.5px}}
 .row input{{width:16px;height:16px;cursor:pointer;flex:none}}
@@ -206,8 +326,8 @@ border-radius:4px;font:inherit;font-size:12px}}
 .opts label{{cursor:pointer;font-size:12.5px}}
 .tag{{background:var(--warn);color:#fff;padding:1px 6px;border-radius:3px;
 font-size:11px;font-weight:600}}
+.item{{border-top:1px dashed var(--line);padding:8px 0}}
 .banner{{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:10px 12px;margin:10px 0}}
-.banner.bad{{background:#ffebee;border-color:#ef9a9a}}
 .bar{{position:sticky;top:0;background:var(--bg);padding:8px 0;margin-bottom:8px;
 border-bottom:1px solid var(--line);z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap}}
 button{{padding:5px 12px;border:1px solid var(--line);background:#fff;border-radius:4px;
@@ -216,28 +336,31 @@ button:hover{{background:#f0f0f0}}
 #prog{{font-weight:600}}
 .gate{{background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:10px 12px;margin:10px 0}}
 .gate label{{display:block;margin:5px 0;cursor:pointer}}
+details{{margin:6px 0}}
+summary{{cursor:pointer;font-size:12.5px;font-weight:600;color:#444;padding:4px 0}}
+.empty{{color:var(--mut);font-size:12px;padding:8px;background:#f6f6f6;border-radius:4px}}
 </style></head><body>
 
-<h1>§9.2 纸面回看 · 人工验收表</h1>
+<h1>§9.2 纸面回看 · 人工验收表（含图）</h1>
 <p class="sub">规则 <code>cv1-b12691a3c5</code> · 参数 <code>70b866b7de</code> ·
-50 张卡（10 只 × 5 交易日）· 生成脚本 <code>scripts/assistant_paper_acceptance_html.py</code></p>
+50 张卡（10 只 × 5 交易日）· 生成脚本 <code>scripts/assistant_paper_acceptance_html.py</code> +
+图表 <code>scripts/assistant_paper_charts.py</code>（纯内嵌 SVG，无外部资源）</p>
 
 <div class="bar">
   <span id="prog">已勾 0 / {len(MANUAL) * len(PICKS)}</span>
   <button onclick="exportJSON()">导出 JSON</button>
   <button onclick="clearAll()">清空</button>
-  <span class="sub" style="margin:0">勾选状态存本机 localStorage，刷新不丢。</span>
+  <span class="sub">勾选状态存本机 localStorage，刷新不丢。涨红跌绿。</span>
 </div>
 
 <h2>0. 先看结论：脚本已经替你验掉了多少</h2>
 
 <div class="banner">
   <b>自动核验：{total_ok} 格通过 / {total_bad} 格不一致。</b>
-  11 项 × 50 张卡 = 550 格机械核验全部由脚本完成，<b>不需要你勾</b>。
+  11 项 × 50 张 = 550 格机械核验全部由脚本完成，<b>不需要你勾</b>。
   核验方式是<b>独立复算</b>——不 import 任何 <code>src.assistant.engine.*</code> 函数，
   MA / 斜率 / pos20 / 箱体 / 关键价位 / 技术面分项 / 五维加减分 / 阶段短路 / 分红事实 /
   风险触发条件全部重写一遍，直接从 SQLite 原始表取数。
-  <b>否则就是拿引擎输出验引擎输出，实现写错了也查不出来。</b>
 </div>
 
 <table><thead><tr><th style="width:110px">核验项</th><th>脚本验的是什么</th>
@@ -246,14 +369,14 @@ button:hover{{background:#f0f0f0}}
 {mismatch_block}
 
 <div class="gate">
-  <b>⚠️ 一处必须说清的口径限制：估值分位不可复算</b>
+  <b>⚠️ 必须说清的口径限制：估值分位不可复算</b>
   <p style="margin:6px 0">库内 <code>pe_pctile</code> / <code>pb_pctile</code> 是入库时按
-  <b>1990 年起的全量历史</b>逐日推进算好的（<code>assistant_ingest_history.py</code>），
-  而库里只保留 3 年（730 行）。用这 730 行重算会<b>系统性偏低 0.07～0.10</b>
-  （实测 000423：库内 0.2525 / 3 年样本 0.1619 / 全样本 0.1626）。</p>
+  <b>1990 年起的全量历史</b>逐日推进算好的，而库里只保留 3 年（约 730 行）。用这 730 行重算会
+  <b>系统性偏低 0.07～0.10</b>（实测 000423：库内 0.2525 / 3 年样本 0.1619 / 全样本 0.1626）。
+  这不是前视偏差，是样本长度不同。</p>
   <p style="margin:6px 0">所以：<b>评分与 DIV-3 / SEC-2 用的库内分位无法用现有数据验证</b>。
-  这不是前视偏差（库内值既不等于「全样本」也不等于「只用过去」），而是样本长度不同。
-  要真正验证它，必须重新拉 1990 起的估值历史。</p>
+  下方每张卡的「分位序列图」画的是<b>库内实际存储值</b>（即引擎真正用到的那个），
+  它能帮你判断「极端值是否真实」，但<b>不能</b>证明这个值本身算对了。</p>
 </div>
 
 <h2>1. 需要你裁决的 5 个口径（不是验收，是决策）</h2>
@@ -261,20 +384,16 @@ button:hover{{background:#f0f0f0}}
 或样本结构性缺口。请逐项选「接受现状」或「需改」。</p>
 {dec_rows}
 
-<h2>2. 需要人眼看图的 5 项 × 7 张代表卡</h2>
-<p class="sub">脚本能证明「卡片忠实反映了引擎真值」，但证明不了「引擎真值对得上真实盘面」。
-  只有这两件事都成立，§9.2 才算通过。7 张代表卡覆盖 S1–S5、严重/无风险、有/无计划、含试探仓。</p>
-
-<h3>2.1 代表卡</h3>
-<table><thead><tr><th style="width:170px">卡（点开看原文）</th><th>选它的理由</th></tr></thead>
-<tbody>{pick_rows}</tbody></table>
-
-<h3>2.2 逐张勾选</h3>
-{"".join(_card_block(code, day, why, manual_rows) for code, day, why in PICKS)}
+<h2>2. 需要人眼判断的 5 项 × 7 张代表卡（已配图）</h2>
+<p class="sub">每张卡都带 <b>K 线图</b>（MA5/10/20 + 箱体 + 支撑/压力/失效位 + 成交量），
+展开里有 <b>PE/PB 分位序列图</b>与<b>除权明细表</b>。7 张覆盖 S1–S5、严重/无风险、
+有/无计划、含试探仓。<b>5 项里有 3 项看图（阶段/价位/风险），2 项不是看图</b>：
+估值极端值看分位序列、分红一致看公告明细表——载体已各自配对。</p>
+{"".join(card_sections)}
 
 <h2>3. 验收结论</h2>
 <div class="card">
-  <label class="row"><span class="name">人工项通过数</span></label>
+  <div class="row"><span class="name">人工项通过数</span></div>
   <div class="crit">已勾 <b id="prog2">0</b> / {len(MANUAL) * len(PICKS)}</div>
   <div class="gate" style="margin-top:8px">
     <b>结论（勾完再选）：</b>
@@ -292,18 +411,26 @@ button:hover{{background:#f0f0f0}}
 </p>
 
 <script>
+/* 存储键沿用 v1 —— 用户在旧版表里已经填过 P-1~P-5（存在 v1 键），换新键会把填写全丢掉。
+   这里改成：以 v1 为准，额外合并 v2（若用户在新页填过），避免任何一方被覆盖。 */
 const KEY='dsa_paper_acceptance_v1';
-function load(){{try{{return JSON.parse(localStorage.getItem(KEY)||'{{}}')}}catch(e){{return {{}}}}}}
+const KEY_ALT='dsa_paper_acceptance_v2';
+function read(k){{try{{return JSON.parse(localStorage.getItem(k)||'{{}}')}}catch(e){{return {{}}}}}}
 function save(s){{localStorage.setItem(KEY,JSON.stringify(s))}}
-let S=load();
+let S=Object.assign({{}}, read(KEY_ALT), read(KEY));
 function bind(){{
   document.querySelectorAll('input[type=checkbox][data-k]').forEach(el=>{{
     const k=el.dataset.k;
     if(S[k])el.checked=true;
     el.onchange=()=>{{S[k]=el.checked;save(S);prog()}};
   }});
-  document.querySelectorAll('input[type=text][data-m]').forEach(el=>{{
-    const k='memo:'+el.dataset.m;
+  // 备注框有两种：逐卡/逐项用 data-m，口径裁决用 data-dm。
+  // 旧实现只绑了 data-m，导致「选需改后写的说明」永远存不下来（实测 memoP2 读回为空）。
+  document.querySelectorAll('input[type=text]').forEach(el=>{{
+    let k=null;
+    if(el.dataset.m!==undefined) k='memo:'+el.dataset.m;
+    else if(el.dataset.dm!==undefined) k='memo:dec:'+el.dataset.dm;
+    if(!k) return;
     if(S[k])el.value=S[k];
     el.oninput=()=>{{S[k]=el.value;save(S)}};
   }});
@@ -341,31 +468,24 @@ bind();prog();
 """
 
 
-def _card_block(code: str, day: str, why: str, manual_rows: str) -> str:
-    return f"""
-    <div class="card">
-      <div class="name" style="font-size:14px">
-        <a href="../paper-review-batch-20261202/cards/{code}-{day}.md">
-        <code>{code}</code> {day}</a>
-        <span class="sub" style="font-weight:400"> — {why}</span>
-      </div>
-      <div data-scope="{code}-{day}">
-        {manual_rows.replace('data-k="', f'data-k="{code}-{day}:').replace('data-m="', f'data-m="{code}-{day}:')}
-      </div>
-    </div>"""
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default="data/cache/pool20.db")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
-    auto = load_auto()
-    html = build(auto)
+
+    raw = Raw(args.db)
+    visuals: dict[str, dict[str, Any]] = {}
+    for code, day, _why in PICKS:
+        text = (CARDS / f"{code}-{day}.md").read_text(encoding="utf-8")
+        visuals[f"{code}-{day}"] = card_visuals(raw, code, day, text)
+
+    html = build(load_auto(), visuals)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(html.encode("utf-8"))
     print(f"wrote {out} ({out.stat().st_size} bytes)")
-    stats = auto.get("item_stats", {})
+    stats = load_auto().get("item_stats", {})
     print("自动核验:", sum(v.get("ok", 0) for v in stats.values()), "ok /",
           sum(v.get("mismatch", 0) for v in stats.values()), "mismatch")
     return 0
